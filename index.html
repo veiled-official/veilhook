@@ -49,6 +49,11 @@
   button:disabled { opacity: .5; cursor: default; }
   .section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 14px; margin-bottom: 14px; }
   .section > h2, summary { font-size: 13px; margin: 12px 0 0; font-weight: 600; }
+  .embed { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .ehead { display: flex; align-items: center; gap: 6px; }
+  .ehead .etitle { flex: 1; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button.icon { padding: 3px 8px; font-size: 12px; }
+  select { width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 8px 10px; border-radius: 6px; font: inherit; }
   details.embed { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
   details.embed > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; margin: 0; }
   details.embed > summary .sp { flex: 1; }
@@ -88,6 +93,7 @@
   .d-embed .fv { color: var(--d-sub); font-size: 14px; white-space: pre-wrap; word-wrap: break-word; }
   .d-embed .img { margin-top: 16px; max-width: 100%; border-radius: 4px; display: block; }
   .d-embed .foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--d-text); }
+  .d-embed .foot { font-weight: 500; }
   .d-embed .foot img { width: 20px; height: 20px; border-radius: 50%; }
   .msg a { color: var(--d-link); text-decoration: none; }
   .msg a:hover { text-decoration: underline; }
@@ -130,6 +136,7 @@
       <textarea id="content" data-k="content" maxlength="4000" placeholder="Hello world. Supports **bold**, *italic*, __underline__, ~~strike~~, `code`, ||spoiler||."></textarea>
     </div>
 
+    <label class="check" style="margin:0 0 12px"><input type="checkbox" id="plain"> Send plain text only (no embeds)</label>
     <div id="embeds"></div>
     <button id="addEmbed">+ Add embed</button>
 
@@ -147,8 +154,8 @@
 <script>
 (() => {
   const KEY = 'veiled-webhook-v1';
-  const blankEmbed = () => ({ title:'', description:'', url:'', color:'#9693a7', authorName:'', authorIcon:'', footerText:'', footerIcon:'', image:'', thumbnail:'', timestamp:false, fields:[] });
-  let state = { webhook:'', username:'', avatar:'', content:'Hello from Veiled.', embeds:[] };
+  const blankEmbed = () => ({ title:'', description:'', url:'', color:'#9693a7', authorName:'', authorIcon:'', footerText:'', footerIcon:'', image:'', thumbnail:'', timestamp:false, fields:[], collapsed:false, acc:[] });
+  let state = { webhook:'', username:'', avatar:'', content:'Hello from Veiled.', plain:false, embeds:[] };
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') state = Object.assign(state, s); } catch {}
 
   const $ = id => document.getElementById(id);
@@ -161,7 +168,7 @@
     if (state.content.trim()) p.content = state.content;
     if (state.username.trim()) p.username = state.username.trim();
     if (isUrl(state.avatar)) p.avatar_url = state.avatar.trim();
-    const embeds = state.embeds.map(e => {
+    const embeds = state.plain ? [] : state.embeds.map(e => {
       const o = {};
       if (e.title) o.title = e.title;
       if (e.description) o.description = e.description;
@@ -206,12 +213,13 @@
     const p = payload();
     const name = state.username.trim() || 'Webhook';
     const av = safeUrl(state.avatar.trim());
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    const embedsOn = !state.plain;
     let h = '<div class="msg">' + (av ? '<img class="av" src="' + esc(av) + '" alt="">' : '<div class="av">' + esc(name.slice(0, 1).toUpperCase()) + '</div>') +
       '<div class="body"><div class="head"><span class="name">' + esc(name) + '</span><span class="tag">Bot</span><span class="time">Today at ' + now + '</span></div>';
     if (p.content) h += '<div class="content">' + md(p.content, false) + '</div>';
-    if (state.embeds.length) h += '<div class="embeds">';
-    state.embeds.forEach((e, i) => {
+    if (embedsOn && state.embeds.length) h += '<div class="embeds">';
+    (embedsOn ? state.embeds : []).forEach((e, i) => {
       const o = p.embeds[i];
       h += '<div class="d-embed" style="border-left-color:' + esc(e.color) + '">';
       if (e.authorName) h += '<div class="author">' + (safeUrl(e.authorIcon) ? '<img src="' + esc(e.authorIcon) + '" alt="">' : '') + esc(e.authorName) + '</div>';
@@ -220,51 +228,68 @@
       if (o.fields) h += '<div class="fields">' + o.fields.map(f => '<div class="f' + (f.inline ? ' inline' : '') + '"><div class="fn">' + md(f.name) + '</div><div class="fv">' + md(f.value, true) + '</div></div>').join('') + '</div>';
       if (safeUrl(e.image)) h += '<img class="img" src="' + esc(e.image) + '" alt="">';
       if (safeUrl(e.thumbnail)) h += '<img class="thumb" src="' + esc(e.thumbnail) + '" alt="">';
-      if (e.footerText) h += '<div class="foot">' + (safeUrl(e.footerIcon) ? '<img src="' + esc(e.footerIcon) + '" alt="">' : '') + esc(e.footerText) + '</div>';
+      if (e.footerText || e.timestamp) h += '<div class="foot">' + (e.footerText && safeUrl(e.footerIcon) ? '<img src="' + esc(e.footerIcon) + '" alt="">' : '') + esc(e.footerText || '') + (e.footerText && e.timestamp ? ' • ' : '') + (e.timestamp ? 'Today at ' + now : '') + '</div>';
       h += '</div>';
     });
-    if (state.embeds.length) h += '</div>';
+    if (embedsOn && state.embeds.length) h += '</div>';
     h += '</div></div>';
-    if (!p.content && !state.embeds.length) h = '<div class="empty">Nothing to preview yet.</div>';
     $('preview').innerHTML = h;
     $('json').textContent = JSON.stringify(p, null, 2);
     $('count').textContent = state.content.length + '/4000';
+    $('addEmbed').disabled = state.plain || state.embeds.length >= 10;
+    $('embeds').style.opacity = state.plain ? .45 : 1;
   }
   $('preview').addEventListener('click', e => { if (e.target.classList.contains('spoiler')) e.target.classList.toggle('show'); });
 
   // ---------- editor ----------
   const inp = (label, attrs, type='text') => '<div><label>' + label + '</label><input type="' + type + '" ' + attrs + ' autocomplete="off"></div>';
+  const ACC = { author:'Author', image:'Image', thumbnail:'Thumbnail', footer:'Footer', timestamp:'Timestamp', fields:'Fields' };
+  const hasAcc = (e, k) => (e.acc || []).includes(k) || ({ author: e.authorName || e.authorIcon, image: e.image, thumbnail: e.thumbnail, footer: e.footerText || e.footerIcon, timestamp: e.timestamp, fields: e.fields.length })[k];
+  const embedLabel = (e, i) => 'Embed ' + (i + 1) + (e.title.trim() ? ' - ' + e.title.trim().slice(0, 40) : '');
   function renderEmbeds() {
     $('embeds').innerHTML = state.embeds.map((e, i) => {
       const d = 'data-e="' + i + '" ';
       const v = k => 'value="' + esc(e[k] || '') + '" ';
-      return '<details class="embed" open style="border-left-color:' + esc(e.color) + '"><summary>Embed ' + (i + 1) + '<span class="sp"></span>' +
-        '<button data-act="del-embed" data-e="' + i + '" class="danger">Remove</button></summary>' +
-        '<div class="row">' + inp('Title', d + 'data-k="title" ' + v('title')) + inp('Title URL', d + 'data-k="url" ' + v('url')) +
-        '<div style="flex:none"><label>Color</label><input type="color" ' + d + 'data-k="color" value="' + esc(e.color) + '"></div></div>' +
-        '<label>Description</label><textarea ' + d + 'data-k="description" maxlength="4096">' + esc(e.description) + '</textarea>' +
-        '<div class="row">' + inp('Author name', d + 'data-k="authorName" ' + v('authorName')) + inp('Author icon URL', d + 'data-k="authorIcon" ' + v('authorIcon')) + '</div>' +
-        '<div class="row">' + inp('Image URL', d + 'data-k="image" ' + v('image')) + inp('Thumbnail URL', d + 'data-k="thumbnail" ' + v('thumbnail')) + '</div>' +
-        '<div class="row">' + inp('Footer text', d + 'data-k="footerText" ' + v('footerText')) + inp('Footer icon URL', d + 'data-k="footerIcon" ' + v('footerIcon')) + '</div>' +
-        '<label class="check"><input type="checkbox" ' + d + 'data-k="timestamp" ' + (e.timestamp ? 'checked' : '') + '> Send timestamp <span style="opacity:.7">(Veiled stores it but does not display it yet)</span></label>' +
-        e.fields.map((f, j) => '<div class="field"><div class="row">' +
-          '<input type="text" placeholder="Field name" data-e="' + i + '" data-f="' + j + '" data-k="name" value="' + esc(f.name) + '">' +
-          '<label class="check" style="flex:none;margin:0"><input type="checkbox" data-e="' + i + '" data-f="' + j + '" data-k="inline" ' + (f.inline ? 'checked' : '') + '> Inline</label>' +
-          '<button style="flex:none" class="danger" data-act="del-field" data-e="' + i + '" data-f="' + j + '">✕</button></div>' +
-          '<textarea style="min-height:50px;margin-top:6px" placeholder="Field value" data-e="' + i + '" data-f="' + j + '" data-k="value">' + esc(f.value) + '</textarea></div>').join('') +
-        '<div style="margin-top:10px"><button data-act="add-field" data-e="' + i + '"' + (e.fields.length >= 25 ? ' disabled' : '') + '>+ Add field</button></div></details>';
+      const btn = (act, label, text, dis) => '<button class="icon" title="' + label + '" aria-label="' + label + '" data-act="' + act + '" data-e="' + i + '"' + (dis ? ' disabled' : '') + '>' + text + '</button>';
+      let h = '<div class="embed" style="border-left-color:' + esc(e.color) + '"><div class="ehead">' +
+        '<button class="icon" title="' + (e.collapsed ? 'Expand' : 'Collapse') + '" aria-label="' + (e.collapsed ? 'Expand' : 'Collapse') + '" data-act="toggle" data-e="' + i + '">' + (e.collapsed ? '▸' : '▾') + '</button>' +
+        '<span class="etitle">' + esc(embedLabel(e, i)) + '</span>' +
+        btn('up', 'Move up', '↑', i === 0) + btn('down', 'Move down', '↓', i === state.embeds.length - 1) +
+        btn('dup', 'Duplicate embed', 'Copy', state.embeds.length >= 10) + btn('del-embed', 'Remove embed', '✕') + '</div>';
+      if (!e.collapsed) {
+        h += '<div class="row">' + inp('Title', d + 'data-k="title" ' + v('title')) + inp('Title URL', d + 'data-k="url" ' + v('url')) +
+          '<div style="flex:none"><label>Color</label><input type="color" ' + d + 'data-k="color" value="' + esc(e.color) + '"></div></div>' +
+          '<label>Description</label><textarea ' + d + 'data-k="description" maxlength="4096">' + esc(e.description) + '</textarea>';
+        if (hasAcc(e, 'author')) h += '<div class="row">' + inp('Author name', d + 'data-k="authorName" ' + v('authorName')) + inp('Author icon URL', d + 'data-k="authorIcon" ' + v('authorIcon')) + '</div>';
+        if (hasAcc(e, 'image') || hasAcc(e, 'thumbnail')) h += '<div class="row">' + (hasAcc(e, 'image') ? inp('Image URL', d + 'data-k="image" ' + v('image')) : '') + (hasAcc(e, 'thumbnail') ? inp('Thumbnail URL', d + 'data-k="thumbnail" ' + v('thumbnail')) : '') + '</div>';
+        if (hasAcc(e, 'footer')) h += '<div class="row">' + inp('Footer text', d + 'data-k="footerText" ' + v('footerText')) + inp('Footer icon URL', d + 'data-k="footerIcon" ' + v('footerIcon')) + '</div>';
+        if (hasAcc(e, 'timestamp')) h += '<label class="check"><input type="checkbox" ' + d + 'data-k="timestamp" ' + (e.timestamp ? 'checked' : '') + '> Show timestamp</label>';
+        if (hasAcc(e, 'fields')) {
+          h += e.fields.map((f, j) => '<div class="field"><div class="row">' +
+            '<input type="text" placeholder="Field name" data-e="' + i + '" data-f="' + j + '" data-k="name" value="' + esc(f.name) + '">' +
+            '<label class="check" style="flex:none;margin:0"><input type="checkbox" data-e="' + i + '" data-f="' + j + '" data-k="inline" ' + (f.inline ? 'checked' : '') + '> Inline</label>' +
+            '<button style="flex:none" class="danger" data-act="del-field" data-e="' + i + '" data-f="' + j + '">✕</button></div>' +
+            '<textarea style="min-height:50px;margin-top:6px" placeholder="Field value" data-e="' + i + '" data-f="' + j + '" data-k="value">' + esc(f.value) + '</textarea></div>').join('') +
+            '<div style="margin-top:10px"><button data-act="add-field" data-e="' + i + '"' + (e.fields.length >= 25 ? ' disabled' : '') + '>+ Add field</button></div>';
+        }
+        const missing = Object.keys(ACC).filter(k => !hasAcc(e, k));
+        if (missing.length) h += '<label>Accessory</label><select data-acc="' + i + '"><option value="">Add accessory…</option>' + missing.map(k => '<option value="' + k + '">' + ACC[k] + '</option>').join('') + '</select>';
+      }
+      return h + '</div>';
     }).join('');
-    $('addEmbed').disabled = state.embeds.length >= 10;
+    $('addEmbed').disabled = state.plain || state.embeds.length >= 10;
   }
 
   function onInput(ev) {
     const t = ev.target, k = t.dataset.k;
+    if (t.id === 'plain') { state.plain = t.checked; save(); renderPreview(); return; }
     if (!k) return;
     const val = t.type === 'checkbox' ? t.checked : t.value;
     if (t.dataset.e !== undefined) {
       const e = state.embeds[+t.dataset.e];
       if (t.dataset.f !== undefined) e.fields[+t.dataset.f][k] = val; else e[k] = val;
-      if (k === 'color') t.closest('details').style.borderLeftColor = val;
+      if (k === 'color') t.closest('.embed').style.borderLeftColor = val;
+      if (k === 'title') t.closest('.embed').querySelector('.etitle').textContent = embedLabel(e, +t.dataset.e);
     } else state[k] = val;
     save(); renderPreview();
   }
@@ -276,15 +301,28 @@
     if (!b) return;
     const i = +b.dataset.e, j = +b.dataset.f;
     if (b.dataset.act === 'del-embed') state.embeds.splice(i, 1);
+    if (b.dataset.act === 'toggle') state.embeds[i].collapsed = !state.embeds[i].collapsed;
+    if (b.dataset.act === 'up' && i > 0) state.embeds.splice(i - 1, 0, state.embeds.splice(i, 1)[0]);
+    if (b.dataset.act === 'down' && i < state.embeds.length - 1) state.embeds.splice(i + 1, 0, state.embeds.splice(i, 1)[0]);
+    if (b.dataset.act === 'dup' && state.embeds.length < 10) state.embeds.splice(i + 1, 0, JSON.parse(JSON.stringify(state.embeds[i])));
     if (b.dataset.act === 'add-field') state.embeds[i].fields.push({ name:'', value:'', inline:false });
     if (b.dataset.act === 'del-field') state.embeds[i].fields.splice(j, 1);
+    save(); renderEmbeds(); renderPreview();
+  });
+  document.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.dataset.acc === undefined || !t.value) return;
+    const e = state.embeds[+t.dataset.acc];
+    (e.acc = e.acc || []).push(t.value);
+    if (t.value === 'timestamp') e.timestamp = true;
+    if (t.value === 'fields' && !e.fields.length) e.fields.push({ name:'', value:'', inline:false });
     save(); renderEmbeds(); renderPreview();
   });
   $('addEmbed').onclick = () => { state.embeds.push(blankEmbed()); save(); renderEmbeds(); renderPreview(); };
 
   $('clear').onclick = () => {
     if (!confirm('Clear everything, including the webhook URL?')) return;
-    state = { webhook:'', username:'', avatar:'', content:'', embeds:[] };
+    state = { webhook:'', username:'', avatar:'', content:'', plain:false, embeds:[] };
     save(); syncTop(); renderEmbeds(); renderPreview(); setStatus('');
   };
 
@@ -331,7 +369,7 @@
     } catch { setStatus('Invalid JSON.', 'err'); }
   };
 
-  function syncTop() { ['webhook','username','avatar','content'].forEach(k => $(k).value = state[k] || ''); }
+  function syncTop() { ['webhook','username','avatar','content'].forEach(k => $(k).value = state[k] || ''); $('plain').checked = !!state.plain; }
   syncTop(); renderEmbeds(); renderPreview();
 })();
 </script>
