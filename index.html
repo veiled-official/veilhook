@@ -297,9 +297,15 @@
     if (!p.content && !p.embeds) return setStatus('Message is empty.', 'err');
     $('send').disabled = true; setStatus('Sending…');
     try {
-      const r = await fetch('/api/send', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ url, payload: p }) });
+      let r = null;
+      try { r = await fetch('api/send', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ url, payload: p }) }); } catch {}
+      const viaServer = r && (r.headers.get('content-type') || '').includes('application/json');
+      if (!viaServer) {
+        try { r = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(p) }); }
+        catch { $('send').disabled = false; return setStatus('The browser blocked this request (CORS). Run Veilhook locally to send.', 'err'); }
+      }
       if (r.ok) setStatus('Sent.', 'ok');
-      else { let m = ''; try { m = (await r.json()).error || ''; } catch {} setStatus('Veiled error ' + r.status + (m ? ': ' + m : ''), 'err'); }
+      else { let m = ''; try { const j = await r.json(); m = j.error || j.message || ''; } catch {} setStatus('Veiled error ' + r.status + (m ? ': ' + m : ''), 'err'); }
     } catch { setStatus('Could not reach the Veilhook server.', 'err'); }
     $('send').disabled = false;
   };
