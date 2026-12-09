@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Veiled Webhooks</title>
+<meta name="description" content="Design and preview Veiled webhook messages. No login.">
+<style>
+  :root {
+    --bg: #151419; --panel: #1d1c23; --panel2: #24232b; --line: #34323d;
+    --text: #efeef4; --muted: #9693a7; --accent: #8b7cf6; --accent2: #e4e4e7;
+    --danger: #ef4444; --ok: #22c55e;
+    --d-bg: #24232b; --d-embed: #1d1c23; --d-text: #efeef4; --d-muted: #9693a7; --d-sub: #b9b6c6; --d-link: #00a8fc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.4 "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 16px; margin: 0; letter-spacing: .02em; }
+  header h1 span { color: var(--accent); }
+  header .sp { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(340px, 1fr); height: calc(100% - 53px); }
+  .col { overflow-y: auto; padding: 16px 20px 40px; }
+  .col.editor { border-right: 1px solid var(--line); }
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    .col { overflow: visible; }
+    .col.editor { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=url], textarea {
+    width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    padding: 8px 10px; border-radius: 6px; font: inherit; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; }
+  input[type=color] { width: 40px; height: 32px; padding: 0; border: 1px solid var(--line); background: var(--panel2); border-radius: 6px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  .row.auto > * { flex: none; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 7px 12px; border-radius: 6px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: #fff; border-color: #fff; color: #000; font-weight: 600; }
+  button.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+  button.danger:hover { border-color: var(--danger); color: var(--danger); }
+  button:disabled { opacity: .5; cursor: default; }
+  .section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 14px; margin-bottom: 14px; }
+  .section > h2, summary { font-size: 13px; margin: 12px 0 0; font-weight: 600; }
+  details.embed { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  details.embed > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; margin: 0; }
+  details.embed > summary .sp { flex: 1; }
+  .field { background: var(--panel2); border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+  .field .row { align-items: center; }
+  .check { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .check input { margin: 0; }
+  #status { font-size: 12px; margin-left: 8px; }
+  #status.ok { color: var(--ok); } #status.err { color: var(--danger); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  pre#json { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow: auto; max-height: 260px; font-size: 12px; margin: 8px 0 0; }
+
+  .col.preview { background: var(--d-bg); color: var(--d-text); font-family: "Space Grotesk", system-ui, sans-serif; }
+  .msg { display: flex; gap: 12px; padding: 2px 8px; border-radius: 8px; }
+  .msg:hover { background: rgba(255,255,255,.03); }
+  .msg .head { display: flex; align-items: baseline; gap: 8px; }
+  .msg .embeds { margin-top: 4px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .msg .av { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.1); color: var(--d-text); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; object-fit: cover; }
+  .msg .body { min-width: 0; flex: 1; }
+  .msg .name { font-size: 16px; font-weight: 500; line-height: 22px; color: var(--d-text); }
+  .msg .tag { background: #5865f2; color: #fff; font-size: 10px; font-weight: 600; line-height: 1; padding: 2px 5px; border-radius: 4px; align-self: center; }
+  .msg .time { color: #71717a; font-size: 11px; }
+  .msg .content { margin-top: 2px; padding-bottom: 1px; font-size: 16px; font-weight: 400; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; line-height: 1.375; }
+  .d-embed { background: var(--d-embed); border: 1px solid var(--line); border-left: 4px solid #9693a7; border-radius: 8px; margin-top: 0; padding: 8px 12px 14px 12px; max-width: 520px; display: grid; grid-template-columns: 1fr auto; column-gap: 16px; }
+  .d-embed > * { grid-column: 1 / 2; min-width: 0; }
+  .d-embed .thumb { grid-column: 2; grid-row: 1 / 8; width: 80px; height: 80px; border-radius: 4px; object-fit: cover; margin-top: 8px; }
+  .d-embed .author { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; font-weight: 600; color: #fff; }
+  .d-embed .author img { width: 24px; height: 24px; border-radius: 50%; }
+  .d-embed .title { margin-top: 8px; font-weight: 700; font-size: 16px; color: #fff; word-wrap: break-word; }
+  .d-embed .title a { color: var(--d-link); text-decoration: none; }
+  .d-embed .title a:hover { text-decoration: underline; }
+  .d-embed .desc { margin-top: 8px; font-size: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .d-embed .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .d-embed .f { grid-column: span 3; min-width: 0; }
+  .d-embed .f.inline { grid-column: span 1; }
+  .d-embed .fn { font-weight: 600; font-size: 14px; color: #fff; }
+  .d-embed .fv { color: var(--d-sub); font-size: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .d-embed .img { margin-top: 16px; max-width: 100%; border-radius: 4px; display: block; }
+  .d-embed .foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--d-text); }
+  .d-embed .foot img { width: 20px; height: 20px; border-radius: 50%; }
+  .msg a { color: var(--d-link); text-decoration: none; }
+  .msg a:hover { text-decoration: underline; }
+  .msg code { background: #1e1f22; padding: 1px 4px; border-radius: 4px; font-size: 85%; font-family: ui-monospace, Menlo, monospace; }
+  .msg pre.cb { background: #1e1f22; border: 1px solid #1a1b1e; padding: 8px; border-radius: 4px; margin: 4px 0; white-space: pre-wrap; font-family: ui-monospace, Menlo, monospace; font-size: 85%; }
+  .msg .spoiler { background: #1e1f22; color: transparent; border-radius: 3px; cursor: pointer; }
+  .msg .spoiler.show { background: #3f4147; color: inherit; }
+  .empty { color: var(--d-muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Veiled</span> Webhooks</h1>
+  <div class="sp"></div>
+  <button id="clear" class="danger">Clear all</button>
+</header>
+
+<main>
+  <div class="col editor">
+    <div class="section">
+      <h2>Webhook</h2>
+      <label for="webhook">Webhook URL</label>
+      <input type="text" id="webhook" data-k="webhook" placeholder="https://api.veiled.lol/api/v1/webhooks/<id>/<token>" autocomplete="off" spellcheck="false">
+      <div class="hint">Saved only in this browser. The Veilhook server forwards your message to Veiled and stores nothing.</div>
+      <div class="row auto" style="margin-top:12px; align-items:center">
+        <button id="send" class="primary">Send</button>
+        <button id="copyjson">Copy JSON</button>
+        <button id="importjson">Import JSON</button>
+        <span id="status"></span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Message</h2>
+      <div class="row">
+        <div><label for="username">Username</label><input type="text" id="username" data-k="username" placeholder="Veiled"></div>
+        <div><label for="avatar">Avatar URL</label><input type="text" id="avatar" data-k="avatar" placeholder="https://..."></div>
+      </div>
+      <label for="content">Content <span id="count" style="float:right">0/4000</span></label>
+      <textarea id="content" data-k="content" maxlength="4000" placeholder="Hello world. Supports **bold**, *italic*, __underline__, ~~strike~~, `code`, ||spoiler||."></textarea>
+    </div>
+
+    <div id="embeds"></div>
+    <button id="addEmbed">+ Add embed</button>
+
+    <div class="section" style="margin-top:14px">
+      <h2>JSON</h2>
+      <pre id="json"></pre>
+    </div>
+  </div>
+
+  <div class="col preview">
+    <div id="preview"></div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const KEY = 'veiled-webhook-v1';
+  const blankEmbed = () => ({ title:'', description:'', url:'', color:'#9693a7', authorName:'', authorIcon:'', footerText:'', footerIcon:'', image:'', thumbnail:'', timestamp:false, fields:[] });
+  let state = { webhook:'', username:'', avatar:'', content:'Hello from Veiled.', embeds:[] };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') state = Object.assign(state, s); } catch {}
+
+  const $ = id => document.getElementById(id);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+  // ---------- payload ----------
+  const isUrl = v => /^https?:\/\/\S+$/i.test((v || '').trim());
+  function payload() {
+    const p = {};
+    if (state.content.trim()) p.content = state.content;
+    if (state.username.trim()) p.username = state.username.trim();
+    if (isUrl(state.avatar)) p.avatar_url = state.avatar.trim();
+    const embeds = state.embeds.map(e => {
+      const o = {};
+      if (e.title) o.title = e.title;
+      if (e.description) o.description = e.description;
+      if (isUrl(e.url)) o.url = e.url.trim();
+      o.color = parseInt((e.color || '#000000').slice(1), 16);
+      if (e.authorName) o.author = { name: e.authorName, ...(isUrl(e.authorIcon) && { icon_url: e.authorIcon.trim() }) };
+      if (e.footerText) o.footer = { text: e.footerText, ...(isUrl(e.footerIcon) && { icon_url: e.footerIcon.trim() }) };
+      if (isUrl(e.image)) o.image = { url: e.image.trim() };
+      if (isUrl(e.thumbnail)) o.thumbnail = { url: e.thumbnail.trim() };
+      if (e.timestamp) o.timestamp = new Date().toISOString();
+      const f = e.fields.filter(f => f.name && f.value).map(f => ({ name: f.name, value: f.value, inline: !!f.inline }));
+      if (f.length) o.fields = f;
+      return o;
+    });
+    if (embeds.length) p.embeds = embeds;
+    return p;
+  }
+
+  // ---------- markdown ----------
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const safeUrl = u => /^https?:\/\//i.test(u) ? u : '';
+  function md(src, links) {
+    const stash = [];
+    const hold = h => '\u0000' + (stash.push(h) - 1) + '\u0000';
+    let s = esc(src);
+    s = s.replace(/```(?:[\w-]*\n)?([\s\S]*?)```/g, (_, c) => hold('<pre class="cb">' + c.replace(/\n$/, '') + '</pre>'));
+    s = s.replace(/`([^`\n]+)`/g, (_, c) => hold('<code>' + c + '</code>'));
+    if (links) s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => hold('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'));
+    s = s.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, u => hold('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'));
+    s = s.replace(/\*\*\*(.+?)\*\*\*/g, '<b><i>$1</i></b>')
+         .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+         .replace(/__(.+?)__/g, '<u>$1</u>')
+         .replace(/(^|[^\w*])\*(?!\s)(.+?)\*(?!\w)/g, '$1<i>$2</i>')
+         .replace(/(^|[^\w])_(?!\s)(.+?)_(?!\w)/g, '$1<i>$2</i>')
+         .replace(/~~(.+?)~~/g, '<s>$1</s>')
+         .replace(/\|\|(.+?)\|\|/g, '<span class="spoiler">$1</span>');
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => stash[+i]);
+  }
+
+  // ---------- preview ----------
+  function renderPreview() {
+    const p = payload();
+    const name = state.username.trim() || 'Webhook';
+    const av = safeUrl(state.avatar.trim());
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    let h = '<div class="msg">' + (av ? '<img class="av" src="' + esc(av) + '" alt="">' : '<div class="av">' + esc(name.slice(0, 1).toUpperCase()) + '</div>') +
+      '<div class="body"><div class="head"><span class="name">' + esc(name) + '</span><span class="tag">Bot</span><span class="time">Today at ' + now + '</span></div>';
+    if (p.content) h += '<div class="content">' + md(p.content, false) + '</div>';
+    if (state.embeds.length) h += '<div class="embeds">';
+    state.embeds.forEach((e, i) => {
+      const o = p.embeds[i];
+      h += '<div class="d-embed" style="border-left-color:' + esc(e.color) + '">';
+      if (e.authorName) h += '<div class="author">' + (safeUrl(e.authorIcon) ? '<img src="' + esc(e.authorIcon) + '" alt="">' : '') + esc(e.authorName) + '</div>';
+      if (e.title) h += '<div class="title">' + (safeUrl(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + md(e.title) + '</a>' : md(e.title)) + '</div>';
+      if (e.description) h += '<div class="desc">' + md(e.description, true) + '</div>';
+      if (o.fields) h += '<div class="fields">' + o.fields.map(f => '<div class="f' + (f.inline ? ' inline' : '') + '"><div class="fn">' + md(f.name) + '</div><div class="fv">' + md(f.value, true) + '</div></div>').join('') + '</div>';
+      if (safeUrl(e.image)) h += '<img class="img" src="' + esc(e.image) + '" alt="">';
+      if (safeUrl(e.thumbnail)) h += '<img class="thumb" src="' + esc(e.thumbnail) + '" alt="">';
+      if (e.footerText) h += '<div class="foot">' + (safeUrl(e.footerIcon) ? '<img src="' + esc(e.footerIcon) + '" alt="">' : '') + esc(e.footerText) + '</div>';
+      h += '</div>';
+    });
+    if (state.embeds.length) h += '</div>';
+    h += '</div></div>';
+    if (!p.content && !state.embeds.length) h = '<div class="empty">Nothing to preview yet.</div>';
+    $('preview').innerHTML = h;
+    $('json').textContent = JSON.stringify(p, null, 2);
+    $('count').textContent = state.content.length + '/4000';
+  }
+  $('preview').addEventListener('click', e => { if (e.target.classList.contains('spoiler')) e.target.classList.toggle('show'); });
+
+  // ---------- editor ----------
+  const inp = (label, attrs, type='text') => '<div><label>' + label + '</label><input type="' + type + '" ' + attrs + ' autocomplete="off"></div>';
+  function renderEmbeds() {
+    $('embeds').innerHTML = state.embeds.map((e, i) => {
+      const d = 'data-e="' + i + '" ';
+      const v = k => 'value="' + esc(e[k] || '') + '" ';
+      return '<details class="embed" open style="border-left-color:' + esc(e.color) + '"><summary>Embed ' + (i + 1) + '<span class="sp"></span>' +
+        '<button data-act="del-embed" data-e="' + i + '" class="danger">Remove</button></summary>' +
+        '<div class="row">' + inp('Title', d + 'data-k="title" ' + v('title')) + inp('Title URL', d + 'data-k="url" ' + v('url')) +
+        '<div style="flex:none"><label>Color</label><input type="color" ' + d + 'data-k="color" value="' + esc(e.color) + '"></div></div>' +
+        '<label>Description</label><textarea ' + d + 'data-k="description" maxlength="4096">' + esc(e.description) + '</textarea>' +
+        '<div class="row">' + inp('Author name', d + 'data-k="authorName" ' + v('authorName')) + inp('Author icon URL', d + 'data-k="authorIcon" ' + v('authorIcon')) + '</div>' +
+        '<div class="row">' + inp('Image URL', d + 'data-k="image" ' + v('image')) + inp('Thumbnail URL', d + 'data-k="thumbnail" ' + v('thumbnail')) + '</div>' +
+        '<div class="row">' + inp('Footer text', d + 'data-k="footerText" ' + v('footerText')) + inp('Footer icon URL', d + 'data-k="footerIcon" ' + v('footerIcon')) + '</div>' +
+        '<label class="check"><input type="checkbox" ' + d + 'data-k="timestamp" ' + (e.timestamp ? 'checked' : '') + '> Send timestamp <span style="opacity:.7">(Veiled stores it but does not display it yet)</span></label>' +
+        e.fields.map((f, j) => '<div class="field"><div class="row">' +
+          '<input type="text" placeholder="Field name" data-e="' + i + '" data-f="' + j + '" data-k="name" value="' + esc(f.name) + '">' +
+          '<label class="check" style="flex:none;margin:0"><input type="checkbox" data-e="' + i + '" data-f="' + j + '" data-k="inline" ' + (f.inline ? 'checked' : '') + '> Inline</label>' +
+          '<button style="flex:none" class="danger" data-act="del-field" data-e="' + i + '" data-f="' + j + '">✕</button></div>' +
+          '<textarea style="min-height:50px;margin-top:6px" placeholder="Field value" data-e="' + i + '" data-f="' + j + '" data-k="value">' + esc(f.value) + '</textarea></div>').join('') +
+        '<div style="margin-top:10px"><button data-act="add-field" data-e="' + i + '"' + (e.fields.length >= 25 ? ' disabled' : '') + '>+ Add field</button></div></details>';
+    }).join('');
+    $('addEmbed').disabled = state.embeds.length >= 10;
+  }
+
+  function onInput(ev) {
+    const t = ev.target, k = t.dataset.k;
+    if (!k) return;
+    const val = t.type === 'checkbox' ? t.checked : t.value;
+    if (t.dataset.e !== undefined) {
+      const e = state.embeds[+t.dataset.e];
+      if (t.dataset.f !== undefined) e.fields[+t.dataset.f][k] = val; else e[k] = val;
+      if (k === 'color') t.closest('details').style.borderLeftColor = val;
+    } else state[k] = val;
+    save(); renderPreview();
+  }
+  document.addEventListener('input', onInput);
+  document.addEventListener('change', e => { if (e.target.type === 'checkbox') onInput(e); });
+
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-act]');
+    if (!b) return;
+    const i = +b.dataset.e, j = +b.dataset.f;
+    if (b.dataset.act === 'del-embed') state.embeds.splice(i, 1);
+    if (b.dataset.act === 'add-field') state.embeds[i].fields.push({ name:'', value:'', inline:false });
+    if (b.dataset.act === 'del-field') state.embeds[i].fields.splice(j, 1);
+    save(); renderEmbeds(); renderPreview();
+  });
+  $('addEmbed').onclick = () => { state.embeds.push(blankEmbed()); save(); renderEmbeds(); renderPreview(); };
+
+  $('clear').onclick = () => {
+    if (!confirm('Clear everything, including the webhook URL?')) return;
+    state = { webhook:'', username:'', avatar:'', content:'', embeds:[] };
+    save(); syncTop(); renderEmbeds(); renderPreview(); setStatus('');
+  };
+
+  // ---------- send / json ----------
+  function setStatus(msg, cls) { const s = $('status'); s.textContent = msg; s.className = cls || ''; }
+  $('send').onclick = async () => {
+    const url = state.webhook.trim();
+    if (!/^https?:\/\/[^/]+\/api\/v1\/webhooks\/[\w-]+\/[\w-]+\/?$/.test(url)) return setStatus('Enter a valid Veiled webhook URL.', 'err');
+    const p = payload();
+    if (!p.content && !p.embeds) return setStatus('Message is empty.', 'err');
+    $('send').disabled = true; setStatus('Sending…');
+    try {
+      const r = await fetch('/api/send', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ url, payload: p }) });
+      if (r.ok) setStatus('Sent.', 'ok');
+      else { let m = ''; try { m = (await r.json()).error || ''; } catch {} setStatus('Veiled error ' + r.status + (m ? ': ' + m : ''), 'err'); }
+    } catch { setStatus('Could not reach the Veilhook server.', 'err'); }
+    $('send').disabled = false;
+  };
+  $('copyjson').onclick = async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(payload(), null, 2)); setStatus('JSON copied.', 'ok'); }
+    catch { setStatus('Copy failed.', 'err'); }
+  };
+  $('importjson').onclick = () => {
+    const raw = prompt('Paste webhook message JSON:');
+    if (!raw) return;
+    try {
+      const j = JSON.parse(raw);
+      state.content = j.content || ''; state.username = j.username || ''; state.avatar = j.avatar_url || '';
+      state.embeds = (j.embeds || []).slice(0, 10).map(o => ({
+        title:o.title||'', description:o.description||'', url:o.url||'',
+        color:'#' + ((o.color ?? 0x9693a7) >>> 0).toString(16).padStart(6, '0').slice(-6),
+        authorName:o.author?.name||'', authorIcon:o.author?.icon_url||'',
+        footerText:o.footer?.text||'', footerIcon:o.footer?.icon_url||'',
+        image:o.image?.url||'', thumbnail:o.thumbnail?.url||'', timestamp:!!o.timestamp,
+        fields:(o.fields||[]).map(f => ({ name:f.name||'', value:f.value||'', inline:!!f.inline }))
+      }));
+      save(); syncTop(); renderEmbeds(); renderPreview(); setStatus('Imported.', 'ok');
+    } catch { setStatus('Invalid JSON.', 'err'); }
+  };
+
+  function syncTop() { ['webhook','username','avatar','content'].forEach(k => $(k).value = state[k] || ''); }
+  syncTop(); renderEmbeds(); renderPreview();
+})();
+</script>
+</body>
+</html>
