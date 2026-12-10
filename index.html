@@ -13,7 +13,6 @@
     --bg: #151419; --panel: #1d1c23; --panel2: #24232b; --line: #34323d;
     --text: #efeef4; --muted: #9693a7; --accent: #8b7cf6; --accent2: #e4e4e7;
     --danger: #ef4444; --ok: #22c55e;
-    --d-bg: #24232b; --d-embed: #1d1c23; --d-text: #efeef4; --d-muted: #9693a7; --d-sub: #b9b6c6; --d-link: #00a8fc;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -31,77 +30,103 @@
     .col.editor { border-right: 0; border-bottom: 1px solid var(--line); }
   }
   label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-  input[type=text], input[type=url], textarea {
+  input[type=text], input[type=url], input[type=datetime-local], textarea, select {
     width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
     padding: 8px 10px; border-radius: 6px; font: inherit; outline: none;
   }
-  input:focus, textarea:focus { border-color: var(--accent); }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
   textarea { resize: vertical; min-height: 80px; }
-  input[type=color] { width: 40px; height: 32px; padding: 0; border: 1px solid var(--line); background: var(--panel2); border-radius: 6px; }
-  .row { display: flex; gap: 10px; }
+  input[type=color] { width: 40px; height: 36px; padding: 0; border: 1px solid var(--line); background: var(--panel2); border-radius: 6px; cursor: pointer; }
+  input[type=color].none { opacity: .25; }
+  .row { display: flex; gap: 10px; align-items: flex-end; }
   .row > * { flex: 1; min-width: 0; }
-  .row.auto > * { flex: none; }
+  .row > .none-flex, .row.auto > * { flex: none; }
   button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 7px 12px; border-radius: 6px; font: inherit; cursor: pointer; }
   button:hover { border-color: var(--accent); }
   button.primary { background: #fff; border-color: #fff; color: #000; font-weight: 600; }
   button.primary:hover { background: var(--accent2); border-color: var(--accent2); }
-  button.danger:hover { border-color: var(--danger); color: var(--danger); }
-  button:disabled { opacity: .5; cursor: default; }
-  .section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 14px; margin-bottom: 14px; }
-  .section > h2, summary { font-size: 13px; margin: 12px 0 0; font-weight: 600; }
-  .embed { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
-  .ehead { display: flex; align-items: center; gap: 6px; }
-  .ehead .etitle { flex: 1; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button.danger:hover, button.icon.del:hover { border-color: var(--danger); color: var(--danger); }
+  button:disabled { opacity: .45; cursor: default; border-color: var(--line); }
   button.icon { padding: 3px 8px; font-size: 12px; }
-  select { width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text); padding: 8px 10px; border-radius: 6px; font: inherit; }
-  details.embed { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
-  details.embed > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; margin: 0; }
-  details.embed > summary .sp { flex: 1; }
-  .field { background: var(--panel2); border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
-  .field .row { align-items: center; }
+  button.wide { width: 100%; margin-top: 4px; }
+  .section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 14px; margin-bottom: 14px; }
+  .section > h2 { font-size: 13px; margin: 12px 0 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .section > h2 .sp { flex: 1; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .card .card { background: var(--panel2); }
+  .card .card .card { background: var(--panel); }
+  .msgcard { border-left-color: var(--accent); }
+  .head { display: flex; align-items: center; gap: 6px; }
+  .head .t { flex: 1; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .part { background: var(--panel2); border-radius: 6px; padding: 6px 10px 10px; margin-top: 10px; }
+  .card .card .part { background: var(--panel); }
+  .part > .head label { margin: 4px 0 0; flex: 1; font-weight: 600; color: var(--text); }
+  .addbar { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .addbar select { width: auto; flex: 1; min-width: 160px; }
   .check { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; margin-top: 10px; }
   .check input { margin: 0; }
-  #status { font-size: 12px; margin-left: 8px; }
+  #status { font-size: 12px; margin-left: 4px; }
   #status.ok { color: var(--ok); } #status.err { color: var(--danger); }
   .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  pre#json { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow: auto; max-height: 260px; font-size: 12px; margin: 8px 0 0; }
+  .hint.warn { color: #fbbf24; }
+  pre#json { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow: auto; max-height: 320px; font-size: 12px; margin: 8px 0 0; }
+  #jsonEdit { font: 12px ui-monospace, Menlo, monospace; min-height: 240px; margin-top: 8px; }
+  .tsout { font-family: ui-monospace, Menlo, monospace; }
 
-  .col.preview { background: var(--d-bg); color: var(--d-text); font-family: "Space Grotesk", system-ui, sans-serif; }
-  .msg { display: flex; gap: 12px; padding: 2px 8px; border-radius: 8px; }
-  .msg:hover { background: rgba(255,255,255,.03); }
-  .msg .head { display: flex; align-items: baseline; gap: 8px; }
-  .msg .embeds { margin-top: 4px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  .msg .av { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.1); color: var(--d-text); font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; object-fit: cover; }
-  .msg .body { min-width: 0; flex: 1; }
-  .msg .name { font-size: 16px; font-weight: 500; line-height: 22px; color: var(--d-text); }
-  .msg .tag { background: #5865f2; color: #fff; font-size: 10px; font-weight: 600; line-height: 1; padding: 2px 5px; border-radius: 4px; align-self: center; }
-  .msg .time { color: #71717a; font-size: 11px; }
-  .msg .content { margin-top: 2px; padding-bottom: 1px; font-size: 16px; font-weight: 400; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; line-height: 1.375; }
-  .d-embed { background: var(--d-embed); border: 1px solid var(--line); border-left: 4px solid #9693a7; border-radius: 8px; margin-top: 0; padding: 8px 12px 14px 12px; max-width: 520px; display: grid; grid-template-columns: 1fr auto; column-gap: 16px; }
-  .d-embed > * { grid-column: 1 / 2; min-width: 0; }
-  .d-embed .thumb { grid-column: 2; grid-row: 1 / 8; width: 80px; height: 80px; border-radius: 4px; object-fit: cover; margin-top: 8px; }
-  .d-embed .author { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; font-weight: 600; color: #fff; }
-  .d-embed .author img { width: 24px; height: 24px; border-radius: 50%; }
-  .d-embed .title { margin-top: 8px; font-weight: 700; font-size: 16px; color: #fff; word-wrap: break-word; }
-  .d-embed .title a { color: var(--d-link); text-decoration: none; }
-  .d-embed .title a:hover { text-decoration: underline; }
-  .d-embed .desc { margin-top: 8px; font-size: 14px; white-space: pre-wrap; word-wrap: break-word; }
-  .d-embed .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-  .d-embed .f { grid-column: span 3; min-width: 0; }
-  .d-embed .f.inline { grid-column: span 1; }
-  .d-embed .fn { font-weight: 600; font-size: 14px; color: #fff; }
-  .d-embed .fv { color: var(--d-sub); font-size: 14px; white-space: pre-wrap; word-wrap: break-word; }
-  .d-embed .img { margin-top: 16px; max-width: 100%; border-radius: 4px; display: block; }
-  .d-embed .foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--d-text); }
-  .d-embed .foot { font-weight: 500; }
-  .d-embed .foot img { width: 20px; height: 20px; border-radius: 50%; }
-  .msg a { color: var(--d-link); text-decoration: none; }
-  .msg a:hover { text-decoration: underline; }
-  .msg code { background: #1e1f22; padding: 1px 4px; border-radius: 4px; font-size: 85%; font-family: ui-monospace, Menlo, monospace; }
-  .msg pre.cb { background: #1e1f22; border: 1px solid #1a1b1e; padding: 8px; border-radius: 4px; margin: 4px 0; white-space: pre-wrap; font-family: ui-monospace, Menlo, monospace; font-size: 85%; }
-  .msg .spoiler { background: #1e1f22; color: transparent; border-radius: 3px; cursor: pointer; }
-  .msg .spoiler.show { background: #3f4147; color: inherit; }
-  .empty { color: var(--d-muted); }
+  /* ---------- preview: matches the Veiled message view ---------- */
+  .col.preview { background: #1d1c23; color: #efeef4; font-family: "Space Grotesk", system-ui, sans-serif; }
+  .vm { display: flex; gap: 16px; padding: 4px 8px; margin-bottom: 14px; }
+  .vm .av { width: 40px; height: 40px; border-radius: 9999px; background: rgba(255,255,255,.1); font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; object-fit: cover; }
+  .vm .body { min-width: 0; flex: 1; }
+  .vm .hd { display: flex; align-items: center; gap: 6px; }
+  .vm .name { font-size: 16px; font-weight: 500; line-height: 22px; color: #fff; }
+  .vm .tag { background: #5865f2; color: #fff; font-size: 10px; font-weight: 600; line-height: 10px; padding: 2px 5px; border-radius: 4px; }
+  .vm .time { color: #71717a; font-size: 11px; }
+  .vm .content { margin-top: 2px; padding-bottom: 1px; font-size: 15px; line-height: 1.375; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .vm .stack { margin-top: 4px; display: flex; flex-direction: column; gap: 8px; }
+  .ve { width: 100%; max-width: 520px; overflow: hidden; border-radius: 4px; border: 1px solid #292b2f; background: #151419; color: #efeef4; }
+  .ve > .in { border-left: 4px solid transparent; padding: 12px 16px; }
+  .ve .flex { display: flex; align-items: flex-start; gap: 16px; }
+  .ve .main { min-width: 0; flex: 1; }
+  .ve .author { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .ve .author img { width: 24px; height: 24px; border-radius: 50%; }
+  .ve .title { font-size: 16px; font-weight: 600; line-height: 24px; color: #f2f3f5; overflow-wrap: anywhere; }
+  .ve .title a { color: #00a8fc; }
+  .ve .desc { margin-top: 8px; font-size: 14px; line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ve .main > .desc:first-child { margin-top: 0; }
+  .ve .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .ve .f { grid-column: span 3; min-width: 0; font-size: 14px; line-height: 20px; }
+  .ve .f.inline { grid-column: span 1; }
+  .ve .fn { font-weight: 600; color: #fff; }
+  .ve .fv { color: #d4d4d8; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ve .thumb { width: 80px; height: 80px; border-radius: 4px; object-fit: cover; flex: none; }
+  .ve .img { margin-top: 12px; max-height: 340px; max-width: 100%; border-radius: 4px; display: block; object-fit: contain; }
+  .ve .foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: #a1a1aa; }
+  .ve .foot img { width: 20px; height: 20px; border-radius: 50%; }
+  .ve .txt { font-size: 15px; line-height: 1.375; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ve .sep { height: 1px; background: rgba(255,255,255,.1); margin: 8px 0; }
+  .ve .sep.lg { margin: 16px 0; }
+  .ve .txt + .txt { margin-top: 8px; }
+  .vbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ve .vbtns { margin-top: 8px; }
+  .vbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 2px 16px; border-radius: 4px; background: #4e5058; color: #fff !important; font-size: 14px; font-weight: 500; text-decoration: none !important; }
+  .vbtn:hover { background: #6d6f78; }
+  .vbtn svg { width: 14px; height: 14px; }
+  .md .p:empty::after { content: "\200b"; }
+  .md h1, .md h2, .md h3 { margin: 8px 0 4px; line-height: 1.375; color: #fff; }
+  .md h1 { font-size: 24px; font-weight: 700; } .md h2 { font-size: 20px; font-weight: 700; } .md h3 { font-size: 16px; font-weight: 700; }
+  .md .sub { font-size: 12px; line-height: 16px; color: #9ca3af; display: block; margin-top: 4px; }
+  .md blockquote { position: relative; padding-left: 16px; margin: 6px 0; }
+  .md blockquote::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; border-radius: 9999px; background: #52525b; }
+  .md ul { margin: 2px 0; padding-left: 22px; }
+  .md .ts { background: rgba(255,255,255,.1); border-radius: 4px; padding: 1px 4px; margin: 0 1px; color: #d4d4d8; }
+  .md code { background: #1e1f22; padding: 1px 4px; border-radius: 4px; font-size: 85%; font-family: ui-monospace, Menlo, monospace; }
+  .md pre.cb { background: #1e1f22; border: 1px solid #1a1b1e; padding: 8px; border-radius: 4px; margin: 4px 0; white-space: pre-wrap; font-family: ui-monospace, Menlo, monospace; font-size: 85%; }
+  .md .spoiler { background: #1e1f22; color: transparent; border-radius: 3px; cursor: pointer; }
+  .md .spoiler.show { background: #3f4147; color: inherit; }
+  .md a { color: #00a8fc; text-decoration: none; }
+  .md a:hover { text-decoration: underline; }
+  .empty { color: #9693a7; }
 </style>
 </head>
 <body>
@@ -116,34 +141,54 @@
     <div class="section">
       <h2>Webhook</h2>
       <label for="webhook">Webhook URL</label>
-      <input type="text" id="webhook" data-k="webhook" placeholder="https://api.veiled.lol/api/v1/webhooks/<id>/<token>" autocomplete="off" spellcheck="false">
-      <div class="hint">Saved only in this browser. The Veilhook server forwards your message to Veiled and stores nothing.</div>
-      <div class="row auto" style="margin-top:12px; align-items:center">
+      <input type="text" id="webhook" placeholder="https://api.veiled.lol/api/v1/webhooks/<id>/<token>" autocomplete="off" spellcheck="false">
+      <div class="hint">Saved only in this browser. The Veilhook server forwards your messages to Veiled and stores nothing.</div>
+      <div class="row auto" style="margin-top:12px; align-items:center; flex-wrap:wrap">
         <button id="send" class="primary">Send</button>
-        <button id="copyjson">Copy JSON</button>
-        <button id="importjson">Import JSON</button>
+        <select id="options" style="width:auto" aria-label="Options">
+          <option value="">Options…</option>
+          <option value="json">Show or hide JSON</option>
+          <option value="edit">JSON editor</option>
+          <option value="copy">Copy JSON</option>
+          <option value="code">Copy code (JavaScript)</option>
+        </select>
         <span id="status"></span>
       </div>
     </div>
 
-    <div class="section">
-      <h2>Message</h2>
-      <div class="row">
-        <div><label for="username">Username</label><input type="text" id="username" data-k="username" placeholder="Veiled"></div>
-        <div><label for="avatar">Avatar URL</label><input type="text" id="avatar" data-k="avatar" placeholder="https://..."></div>
-      </div>
-      <label for="content">Content <span id="count" style="float:right">0/4000</span></label>
-      <textarea id="content" data-k="content" maxlength="4000" placeholder="Hello world. Supports **bold**, *italic*, __underline__, ~~strike~~, `code`, ||spoiler||."></textarea>
-    </div>
-
-    <label class="check" style="margin:0 0 12px"><input type="checkbox" id="plain"> Send plain text only (no embeds)</label>
-    <div id="embeds"></div>
-    <button id="addEmbed">+ Add embed</button>
+    <div id="messages"></div>
+    <button id="addMessage" class="wide">+ Add message</button>
 
     <div class="section" style="margin-top:14px">
-      <h2>JSON</h2>
-      <pre id="json"></pre>
+      <h2>Timestamp</h2>
+      <div class="hint">Makes a time tag such as <code>&lt;t:1786140000:d&gt;</code>. Veiled shows it in each reader's local time.</div>
+      <div class="row">
+        <div><label for="tsDate">Date and time</label><input type="datetime-local" id="tsDate"></div>
+        <div><label for="tsFmt">Format</label>
+          <select id="tsFmt">
+            <option value="t">Short time</option><option value="T">Long time</option>
+            <option value="d" selected>Short date</option><option value="D">Long date</option>
+            <option value="f">Date and time</option><option value="F">Day, date and time</option>
+            <option value="R">Relative</option>
+          </select></div>
+      </div>
+      <div class="row auto" style="margin-top:10px; align-items:center">
+        <button id="tsInsert">Insert into last text box</button>
+        <button id="tsCopy">Copy</button>
+        <span class="tsout" id="tsOut"></span>
+      </div>
     </div>
+
+    <div class="section" id="jsonSection">
+      <h2>JSON <span class="sp"></span><button class="icon" id="jsonMode">Edit</button><button class="icon" id="jsonHide">Hide</button></h2>
+      <pre id="json"></pre>
+      <div id="jsonEditWrap" hidden>
+        <textarea id="jsonEdit" spellcheck="false"></textarea>
+        <div class="hint">Paste one message object, or an array of messages. Apply replaces all messages.</div>
+        <div class="row auto" style="margin-top:8px"><button id="jsonApply" class="primary">Apply</button><button id="jsonCancel">Cancel</button></div>
+      </div>
+    </div>
+    <button id="jsonShow" class="wide" hidden>Show JSON</button>
   </div>
 
   <div class="col preview">
@@ -153,224 +198,489 @@
 
 <script>
 (() => {
-  const KEY = 'veiled-webhook-v1';
-  const blankEmbed = () => ({ title:'', description:'', url:'', color:'#9693a7', authorName:'', authorIcon:'', footerText:'', footerIcon:'', image:'', thumbnail:'', timestamp:false, fields:[], collapsed:false, acc:[] });
-  let state = { webhook:'', username:'', avatar:'', content:'Hello from Veiled.', plain:false, embeds:[] };
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') state = Object.assign(state, s); } catch {}
+  const KEY = 'veiled-webhook-v2';
+  const LIM = { content: 2000, embeds: 10, fields: 25, rows: 5, buttons: 5, items: 10, messages: 10 };
+  const blankEmbed = () => ({ title:'', description:'', url:'', color:'', authorName:'', authorIcon:'', footerText:'', footerIcon:'', image:'', thumbnail:'', timestamp:false, fields:[], collapsed:false, acc:[] });
+  const blankMsg = () => ({ username:'', avatar:'', content:'', embeds:[], gallery:[], rows:[], container:null, collapsed:false });
+  let state = { webhook:'', showJson:true, messages:[Object.assign(blankMsg(), { content:'Hello from Veiled.' })] };
+
+  // Load saved state. Migrate the single-message v1 format.
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.messages)) state = Object.assign(state, s);
+    else {
+      const o = JSON.parse(localStorage.getItem('veiled-webhook-v1'));
+      if (o && typeof o === 'object') state = { webhook:o.webhook||'', showJson:true, messages:[Object.assign(blankMsg(), {
+        username:o.username||'', avatar:o.avatar||'', content:o.content||'',
+        embeds:(o.plain ? [] : (o.embeds||[]).map(e => Object.assign(blankEmbed(), e)))
+      })] };
+    }
+  } catch {}
+  state.messages.forEach(m => { Object.assign(m, Object.assign(blankMsg(), m)); m.embeds.forEach(e => { e.acc = e.acc || []; e.fields = e.fields || []; }); });
 
   const $ = id => document.getElementById(id);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const isUrl = v => /^https?:\/\/\S+$/i.test((v || '').trim());
+  const safeUrl = u => isUrl(u) ? u.trim() : '';
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  // Paths such as "0.embeds.1.title" point into state.messages.
+  const get = p => p === '' ? state.messages : p.split('.').reduce((o, k) => o[k], state.messages);
+  const set = (p, v) => { const ks = p.split('.'); const k = ks.pop(); get(ks.join('.'))[k] = v; };
+  const listOf = p => { const ks = p.split('.'); const i = +ks.pop(); return [get(ks.join('.')), i, ks[ks.length - 1]]; };
 
   // ---------- payload ----------
-  const isUrl = v => /^https?:\/\/\S+$/i.test((v || '').trim());
-  function payload() {
-    const p = {};
-    if (state.content.trim()) p.content = state.content;
-    if (state.username.trim()) p.username = state.username.trim();
-    if (isUrl(state.avatar)) p.avatar_url = state.avatar.trim();
-    const embeds = state.plain ? [] : state.embeds.map(e => {
-      const o = {};
-      if (e.title) o.title = e.title;
-      if (e.description) o.description = e.description;
-      if (isUrl(e.url)) o.url = e.url.trim();
-      o.color = parseInt((e.color || '#000000').slice(1), 16);
-      if (e.authorName) o.author = { name: e.authorName, ...(isUrl(e.authorIcon) && { icon_url: e.authorIcon.trim() }) };
-      if (e.footerText) o.footer = { text: e.footerText, ...(isUrl(e.footerIcon) && { icon_url: e.footerIcon.trim() }) };
-      if (isUrl(e.image)) o.image = { url: e.image.trim() };
-      if (isUrl(e.thumbnail)) o.thumbnail = { url: e.thumbnail.trim() };
-      if (e.timestamp) o.timestamp = new Date().toISOString();
-      const f = e.fields.filter(f => f.name && f.value).map(f => ({ name: f.name, value: f.value, inline: !!f.inline }));
-      if (f.length) o.fields = f;
-      return o;
+  const hexInt = c => parseInt(c.slice(1), 16);
+  function embedJson(e) {
+    const o = {};
+    if (e.title) o.title = e.title;
+    if (e.description) o.description = e.description;
+    if (isUrl(e.url)) o.url = e.url.trim();
+    if (e.color) o.color = hexInt(e.color);
+    if (e.authorName) o.author = { name: e.authorName, ...(isUrl(e.authorIcon) && { icon_url: e.authorIcon.trim() }) };
+    if (e.footerText) o.footer = { text: e.footerText, ...(isUrl(e.footerIcon) && { icon_url: e.footerIcon.trim() }) };
+    if (isUrl(e.image)) o.image = { url: e.image.trim() };
+    if (isUrl(e.thumbnail)) o.thumbnail = { url: e.thumbnail.trim() };
+    if (e.timestamp) o.timestamp = new Date().toISOString();
+    const f = e.fields.filter(f => f.name && f.value).map(f => ({ name: f.name, value: f.value, inline: !!f.inline }));
+    if (f.length) o.fields = f;
+    return o;
+  }
+  const buttonsJson = bs => bs.filter(b => b.label && isUrl(b.url)).map(b => ({ type: 2, style: 5, label: b.label, url: b.url.trim() }));
+  function containerJson(c) {
+    const comps = [];
+    c.items.forEach(it => {
+      if (it.type === 'text' && it.content.trim()) comps.push({ type: 10, content: it.content });
+      if (it.type === 'sep') comps.push({ type: 14, divider: true, spacing: it.spacing === 2 ? 2 : 1 });
+      if (it.type === 'buttons') { const b = buttonsJson(it.buttons); if (b.length) comps.push({ type: 1, components: b }); }
     });
-    if (embeds.length) p.embeds = embeds;
+    if (!comps.length) return null;
+    const o = { type: 17, components: comps };
+    if (c.color) o.accent_color = hexInt(c.color);
+    return o;
+  }
+  function payloadOf(m) {
+    const p = {};
+    if (m.content.trim()) p.content = m.content;
+    if (m.username.trim()) p.username = m.username.trim();
+    if (isUrl(m.avatar)) p.avatar_url = m.avatar.trim();
+    const embeds = m.embeds.map(embedJson).filter(o => Object.keys(o).length)
+      .concat(m.gallery.filter(isUrl).map(u => ({ image: { url: u.trim() } })));
+    if (embeds.length) p.embeds = embeds.slice(0, LIM.embeds);
+    if (m.container) { const c = containerJson(m.container); if (c) p.components = [c]; }
+    else { const rows = m.rows.map(r => buttonsJson(r.buttons)).filter(b => b.length).map(b => ({ type: 1, components: b })); if (rows.length) p.components = rows; }
     return p;
   }
+  const hasBody = p => !!(p.content || p.embeds || p.components);
+  const allPayloads = () => state.messages.map(payloadOf);
+  const exportJson = () => { const a = allPayloads(); return JSON.stringify(a.length === 1 ? a[0] : a, null, 2); };
 
-  // ---------- markdown ----------
-  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const safeUrl = u => /^https?:\/\//i.test(u) ? u : '';
-  function md(src, links) {
-    const stash = [];
-    const hold = h => '\u0000' + (stash.push(h) - 1) + '\u0000';
-    let s = esc(src);
-    s = s.replace(/```(?:[\w-]*\n)?([\s\S]*?)```/g, (_, c) => hold('<pre class="cb">' + c.replace(/\n$/, '') + '</pre>'));
+  // ---------- markdown (matches the Veiled renderer) ----------
+  const TS_FMT = {
+    t: { hour:'numeric', minute:'2-digit' },
+    T: { hour:'numeric', minute:'2-digit', second:'2-digit' },
+    d: { month:'2-digit', day:'2-digit', year:'numeric' },
+    D: { month:'long', day:'numeric', year:'numeric' },
+    f: { month:'long', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' },
+    F: { weekday:'long', month:'long', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' },
+  };
+  function relTime(ms) {
+    const s = Math.round((ms - Date.now()) / 1000), a = Math.abs(s);
+    const [v, u] = a < 60 ? [s, 'second'] : a < 3600 ? [s / 60, 'minute'] : a < 86400 ? [s / 3600, 'hour'] : a < 2592000 ? [s / 86400, 'day'] : a < 31536000 ? [s / 2592000, 'month'] : [s / 31536000, 'year'];
+    return new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' }).format(Math.round(v), u);
+  }
+  const fmtTs = (sec, f) => { const ms = sec * 1000; return f === 'R' ? relTime(ms) : new Date(ms).toLocaleString('en-US', TS_FMT[f] || TS_FMT.f); };
+
+  function inline(s, links, hold) {
     s = s.replace(/`([^`\n]+)`/g, (_, c) => hold('<code>' + c + '</code>'));
+    s = s.replace(/&lt;t:(-?\d{1,13})(?::([tTdDfFR]))?&gt;/g, (_, n, f) => hold('<span class="ts">' + esc(fmtTs(+n, f || 'f')) + '</span>'));
     if (links) s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => hold('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'));
     s = s.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, u => hold('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'));
-    s = s.replace(/\*\*\*(.+?)\*\*\*/g, '<b><i>$1</i></b>')
-         .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-         .replace(/__(.+?)__/g, '<u>$1</u>')
-         .replace(/(^|[^\w*])\*(?!\s)(.+?)\*(?!\w)/g, '$1<i>$2</i>')
-         .replace(/(^|[^\w])_(?!\s)(.+?)_(?!\w)/g, '$1<i>$2</i>')
-         .replace(/~~(.+?)~~/g, '<s>$1</s>')
-         .replace(/\|\|(.+?)\|\|/g, '<span class="spoiler">$1</span>');
-    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => stash[+i]);
+    return s.replace(/\*\*\*(.+?)\*\*\*/g, '<b><i>$1</i></b>')
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/__(.+?)__/g, '<u>$1</u>')
+      .replace(/(^|[^\w*])\*(?!\s)(.+?)\*(?!\w)/g, '$1<i>$2</i>')
+      .replace(/(^|[^\w])_(?!\s)(.+?)_(?!\w)/g, '$1<i>$2</i>')
+      .replace(/~~(.+?)~~/g, '<s>$1</s>')
+      .replace(/\|\|(.+?)\|\|/g, '<span class="spoiler">$1</span>');
+  }
+  function md(src, opts = {}) {
+    const stash = [];
+    const hold = h => '\u0000' + (stash.push(h) - 1) + '\u0000';
+    const restore = s => s.replace(/\u0000(\d+)\u0000/g, (_, i) => stash[+i]);
+    let s = esc(src).replace(/```(?:[\w-]*\n)?([\s\S]*?)```/g, (_, c) => hold('<pre class="cb">' + c.replace(/\n$/, '') + '</pre>'));
+    if (opts.inline) return restore(inline(s, opts.links, hold));
+    const line = l => {
+      let m;
+      if ((m = /^(#{1,3}) (.+)$/.exec(l))) return '<h' + m[1].length + '>' + inline(m[2], opts.links, hold) + '</h' + m[1].length + '>';
+      if ((m = /^-# (.+)$/.exec(l))) return '<div class="p"><span class="sub">' + inline(m[1], opts.links, hold) + '</span></div>';
+      if ((m = /^\s*[-*] (.+)$/.exec(l))) return '<ul><li>' + inline(m[1], opts.links, hold) + '</li></ul>';
+      return '<div class="p">' + inline(l, opts.links, hold) + '</div>';
+    };
+    const lines = s.split('\n'), out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (/^&gt;&gt;&gt; /.test(l)) { out.push('<blockquote>' + [l.slice(13)].concat(lines.slice(i + 1)).map(line).join('') + '</blockquote>'); break; }
+      if (/^&gt;( |$)/.test(l)) {
+        const q = [];
+        while (i < lines.length && /^&gt;( |$)/.test(lines[i])) q.push(lines[i++].replace(/^&gt; ?/, ''));
+        i--; out.push('<blockquote>' + q.map(line).join('') + '</blockquote>');
+        continue;
+      }
+      out.push(line(l));
+    }
+    return restore(out.join('')).replace(/<\/ul><ul>/g, '');
   }
 
   // ---------- preview ----------
-  function renderPreview() {
-    const p = payload();
-    const name = state.username.trim() || 'Webhook';
-    const av = safeUrl(state.avatar.trim());
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-    const embedsOn = !state.plain;
-    let h = '<div class="msg">' + (av ? '<img class="av" src="' + esc(av) + '" alt="">' : '<div class="av">' + esc(name.slice(0, 1).toUpperCase()) + '</div>') +
-      '<div class="body"><div class="head"><span class="name">' + esc(name) + '</span><span class="tag">Bot</span><span class="time">Today at ' + now + '</span></div>';
-    if (p.content) h += '<div class="content">' + md(p.content, false) + '</div>';
-    if (embedsOn && state.embeds.length) h += '<div class="embeds">';
-    (embedsOn ? state.embeds : []).forEach((e, i) => {
-      const o = p.embeds[i];
-      h += '<div class="d-embed" style="border-left-color:' + esc(e.color) + '">';
-      if (e.authorName) h += '<div class="author">' + (safeUrl(e.authorIcon) ? '<img src="' + esc(e.authorIcon) + '" alt="">' : '') + esc(e.authorName) + '</div>';
-      if (e.title) h += '<div class="title">' + (safeUrl(e.url) ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + md(e.title) + '</a>' : md(e.title)) + '</div>';
-      if (e.description) h += '<div class="desc">' + md(e.description, true) + '</div>';
-      if (o.fields) h += '<div class="fields">' + o.fields.map(f => '<div class="f' + (f.inline ? ' inline' : '') + '"><div class="fn">' + md(f.name) + '</div><div class="fv">' + md(f.value, true) + '</div></div>').join('') + '</div>';
-      if (safeUrl(e.image)) h += '<img class="img" src="' + esc(e.image) + '" alt="">';
-      if (safeUrl(e.thumbnail)) h += '<img class="thumb" src="' + esc(e.thumbnail) + '" alt="">';
-      if (e.footerText || e.timestamp) h += '<div class="foot">' + (e.footerText && safeUrl(e.footerIcon) ? '<img src="' + esc(e.footerIcon) + '" alt="">' : '') + esc(e.footerText || '') + (e.footerText && e.timestamp ? ' • ' : '') + (e.timestamp ? 'Today at ' + now : '') + '</div>';
-      h += '</div>';
+  const ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>';
+  const btnsHtml = bs => '<div class="vbtns">' + bs.map(b => '<a class="vbtn" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">' + esc(b.label) + ICON_LINK + '</a>').join('') + '</div>';
+  function embedHtml(o, now) {
+    let main = '';
+    if (o.author) main += '<div class="author">' + (o.author.icon_url ? '<img src="' + esc(o.author.icon_url) + '" alt="">' : '') + esc(o.author.name) + '</div>';
+    if (o.title) main += '<div class="title md">' + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">' + md(o.title, { inline: true }) + '</a>' : md(o.title, { inline: true })) + '</div>';
+    if (o.description) main += '<div class="desc md">' + md(o.description, { links: true }) + '</div>';
+    if (o.fields) main += '<div class="fields">' + o.fields.map(f => '<div class="f' + (f.inline ? ' inline' : '') + '"><div class="fn md">' + md(f.name, { inline: true }) + '</div><div class="fv md">' + md(f.value, { links: true }) + '</div></div>').join('') + '</div>';
+    let h = '<div class="ve"><div class="in" style="border-left-color:' + (o.color !== undefined ? '#' + o.color.toString(16).padStart(6, '0') : 'transparent') + '">';
+    h += (main || o.thumbnail) ? '<div class="flex"><div class="main">' + main + '</div>' + (o.thumbnail ? '<img class="thumb" src="' + esc(o.thumbnail.url) + '" alt="">' : '') + '</div>' : '';
+    if (o.image) h += '<img class="img" src="' + esc(o.image.url) + '" alt="">';
+    if (o.footer || o.timestamp) h += '<div class="foot">' + (o.footer && o.footer.icon_url ? '<img src="' + esc(o.footer.icon_url) + '" alt="">' : '') + (o.footer ? esc(o.footer.text) : '') + (o.footer && o.timestamp ? ' • ' : '') + (o.timestamp ? 'Today at ' + now : '') + '</div>';
+    return h + '</div></div>';
+  }
+  function containerHtml(c) {
+    let h = '<div class="ve"><div class="in" style="border-left-color:' + (c.accent_color !== undefined ? '#' + c.accent_color.toString(16).padStart(6, '0') : 'transparent') + '">';
+    c.components.forEach(x => {
+      if (x.type === 10) h += '<div class="txt md">' + md(x.content, { links: true }) + '</div>';
+      if (x.type === 14) h += '<div class="sep' + (x.spacing === 2 ? ' lg' : '') + '"></div>';
+      if (x.type === 1) h += btnsHtml(x.components);
     });
-    if (embedsOn && state.embeds.length) h += '</div>';
-    h += '</div></div>';
-    $('preview').innerHTML = h;
-    $('json').textContent = JSON.stringify(p, null, 2);
-    $('count').textContent = state.content.length + '/4000';
-    $('addEmbed').disabled = state.plain || state.embeds.length >= 10;
-    $('embeds').style.opacity = state.plain ? .45 : 1;
+    return h + '</div></div>';
+  }
+  function renderPreview() {
+    const now = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    let out = '';
+    state.messages.forEach(m => {
+      const p = payloadOf(m);
+      const name = p.username || 'Webhook';
+      let h = '<div class="vm">' + (p.avatar_url ? '<img class="av" src="' + esc(p.avatar_url) + '" alt="">' : '<div class="av">' + esc([...name][0].toUpperCase()) + '</div>') +
+        '<div class="body"><div class="hd"><span class="name">' + esc(name) + '</span><span class="tag">Bot</span><span class="time">Today at ' + now + '</span></div>';
+      if (p.content) h += '<div class="content md">' + md(p.content, { links: true }) + '</div>';
+      const blocks = (p.embeds || []).map(o => embedHtml(o, now));
+      (p.components || []).forEach(c => blocks.push(c.type === 17 ? containerHtml(c) : btnsHtml(c.components)));
+      if (blocks.length) h += '<div class="stack">' + blocks.join('') + '</div>';
+      if (!hasBody(p)) h += '<div class="content empty">Empty message. Veiled will not send it.</div>';
+      out += h + '</div></div>';
+    });
+    $('preview').innerHTML = out;
+    $('json').textContent = exportJson();
+    document.querySelectorAll('[data-count]').forEach(el => { const v = get(el.dataset.count); el.textContent = v.length + '/' + LIM.content; el.style.color = v.length > LIM.content ? 'var(--danger)' : ''; });
   }
   $('preview').addEventListener('click', e => { if (e.target.classList.contains('spoiler')) e.target.classList.toggle('show'); });
 
   // ---------- editor ----------
-  const inp = (label, attrs, type='text') => '<div><label>' + label + '</label><input type="' + type + '" ' + attrs + ' autocomplete="off"></div>';
-  const ACC = { author:'Author', image:'Image', thumbnail:'Thumbnail', footer:'Footer', timestamp:'Timestamp', fields:'Fields' };
-  const hasAcc = (e, k) => (e.acc || []).includes(k) || ({ author: e.authorName || e.authorIcon, image: e.image, thumbnail: e.thumbnail, footer: e.footerText || e.footerIcon, timestamp: e.timestamp, fields: e.fields.length })[k];
-  const embedLabel = (e, i) => 'Embed ' + (i + 1) + (e.title.trim() ? ' - ' + e.title.trim().slice(0, 40) : '');
-  function renderEmbeds() {
-    $('embeds').innerHTML = state.embeds.map((e, i) => {
-      const d = 'data-e="' + i + '" ';
-      const v = k => 'value="' + esc(e[k] || '') + '" ';
-      const btn = (act, label, text, dis) => '<button class="icon" title="' + label + '" aria-label="' + label + '" data-act="' + act + '" data-e="' + i + '"' + (dis ? ' disabled' : '') + '>' + text + '</button>';
-      let h = '<div class="embed" style="border-left-color:' + esc(e.color) + '"><div class="ehead">' +
-        '<button class="icon" title="' + (e.collapsed ? 'Expand' : 'Collapse') + '" aria-label="' + (e.collapsed ? 'Expand' : 'Collapse') + '" data-act="toggle" data-e="' + i + '">' + (e.collapsed ? '▸' : '▾') + '</button>' +
-        '<span class="etitle">' + esc(embedLabel(e, i)) + '</span>' +
-        btn('up', 'Move up', '↑', i === 0) + btn('down', 'Move down', '↓', i === state.embeds.length - 1) +
-        btn('dup', 'Duplicate embed', 'Copy', state.embeds.length >= 10) + btn('del-embed', 'Remove embed', '✕') + '</div>';
-      if (!e.collapsed) {
-        h += '<div class="row">' + inp('Title', d + 'data-k="title" ' + v('title')) + inp('Title URL', d + 'data-k="url" ' + v('url')) +
-          '<div style="flex:none"><label>Color</label><input type="color" ' + d + 'data-k="color" value="' + esc(e.color) + '"></div></div>' +
-          '<label>Description</label><textarea ' + d + 'data-k="description" maxlength="4096">' + esc(e.description) + '</textarea>';
-        if (hasAcc(e, 'author')) h += '<div class="row">' + inp('Author name', d + 'data-k="authorName" ' + v('authorName')) + inp('Author icon URL', d + 'data-k="authorIcon" ' + v('authorIcon')) + '</div>';
-        if (hasAcc(e, 'image') || hasAcc(e, 'thumbnail')) h += '<div class="row">' + (hasAcc(e, 'image') ? inp('Image URL', d + 'data-k="image" ' + v('image')) : '') + (hasAcc(e, 'thumbnail') ? inp('Thumbnail URL', d + 'data-k="thumbnail" ' + v('thumbnail')) : '') + '</div>';
-        if (hasAcc(e, 'footer')) h += '<div class="row">' + inp('Footer text', d + 'data-k="footerText" ' + v('footerText')) + inp('Footer icon URL', d + 'data-k="footerIcon" ' + v('footerIcon')) + '</div>';
-        if (hasAcc(e, 'timestamp')) h += '<label class="check"><input type="checkbox" ' + d + 'data-k="timestamp" ' + (e.timestamp ? 'checked' : '') + '> Show timestamp</label>';
-        if (hasAcc(e, 'fields')) {
-          h += e.fields.map((f, j) => '<div class="field"><div class="row">' +
-            '<input type="text" placeholder="Field name" data-e="' + i + '" data-f="' + j + '" data-k="name" value="' + esc(f.name) + '">' +
-            '<label class="check" style="flex:none;margin:0"><input type="checkbox" data-e="' + i + '" data-f="' + j + '" data-k="inline" ' + (f.inline ? 'checked' : '') + '> Inline</label>' +
-            '<button style="flex:none" class="danger" data-act="del-field" data-e="' + i + '" data-f="' + j + '">✕</button></div>' +
-            '<textarea style="min-height:50px;margin-top:6px" placeholder="Field value" data-e="' + i + '" data-f="' + j + '" data-k="value">' + esc(f.value) + '</textarea></div>').join('') +
-            '<div style="margin-top:10px"><button data-act="add-field" data-e="' + i + '"' + (e.fields.length >= 25 ? ' disabled' : '') + '>+ Add field</button></div>';
-        }
-        const missing = Object.keys(ACC).filter(k => !hasAcc(e, k));
-        if (missing.length) h += '<label>Accessory</label><select data-acc="' + i + '"><option value="">Add accessory…</option>' + missing.map(k => '<option value="' + k + '">' + ACC[k] + '</option>').join('') + '</select>';
-      }
-      return h + '</div>';
+  const field = (label, p, ph = '') => '<div><label>' + label + '</label><input type="text" data-p="' + p + '" value="' + esc(get(p) || '') + '" placeholder="' + esc(ph) + '" autocomplete="off"></div>';
+  const area = (label, p, max, extra = '') => '<label>' + label + (max ? ' <span style="float:right" data-count="' + p + '"></span>' : '') + '</label><textarea data-p="' + p + '"' + extra + '>' + esc(get(p) || '') + '</textarea>';
+  const btn = (act, p, label, text, dis, cls = '') => '<button class="icon ' + cls + '" title="' + label + '" aria-label="' + label + '" data-act="' + act + '" data-p="' + p + '"' + (dis ? ' disabled' : '') + '>' + text + '</button>';
+  const moveBtns = (p, i, n) => btn('up', p, 'Move up', '↑', i === 0) + btn('down', p, 'Move down', '↓', i === n - 1);
+  const colorPick = (p, label = 'Color') => { const c = get(p); return '<div class="none-flex"><label>' + label + '</label><div class="row auto" style="gap:6px"><input type="color" data-p="' + p + '" value="' + (c || '#ffffff') + '" class="' + (c ? '' : 'none') + '" title="' + (c ? c : 'No color') + '">' + btn('nocolor', p, 'Remove color', 'None', !c) + '</div></div>'; };
+  const embedCount = m => m.embeds.length + m.gallery.length;
+  const PARTS = { author:'Author', image:'Image', thumbnail:'Thumbnail', footer:'Footer', timestamp:'Timestamp', fields:'Fields' };
+  const hasPart = (e, k) => e.acc.includes(k) || !!({ author: e.authorName || e.authorIcon, image: e.image, thumbnail: e.thumbnail, footer: e.footerText || e.footerIcon, timestamp: e.timestamp, fields: e.fields.length })[k];
+  const short = s => { s = (s || '').trim().replace(/\s+/g, ' '); return s ? ' - ' + (s.length > 40 ? s.slice(0, 40) + '…' : s) : ''; };
+  const partBox = (ep, k, inner) => '<div class="part"><div class="head"><label>' + PARTS[k] + '</label>' + btn('del-part', ep, 'Remove ' + PARTS[k], '✕', false, 'del').replace('data-p=', 'data-part="' + k + '" data-p=') + '</div>' + inner + '</div>';
+
+  function buttonsEditor(p) {
+    const bs = get(p);
+    return bs.map((b, j) => '<div class="row" style="margin-top:6px">' + field('Label', p + '.' + j + '.label', 'Open site') + field('URL', p + '.' + j + '.url', 'https://…') +
+      '<div class="none-flex" style="padding-bottom:2px">' + btn('del', p + '.' + j, 'Remove button', '✕', false, 'del') + '</div></div>').join('') +
+      '<div style="margin-top:8px"><button class="icon" data-act="add-button" data-p="' + p + '"' + (bs.length >= LIM.buttons ? ' disabled' : '') + '>+ Link button</button></div>';
+  }
+
+  function embedEditor(mp, e, i, n, m) {
+    const p = mp + '.embeds.' + i;
+    let h = '<div class="card" style="border-left-color:' + (e.color || 'var(--line)') + '"><div class="head">' +
+      btn('toggle', p, e.collapsed ? 'Expand' : 'Collapse', e.collapsed ? '▸' : '▾') +
+      '<span class="t">Embed ' + (i + 1) + short(e.title || e.description) + '</span>' + moveBtns(p, i, n) +
+      btn('dup', p, 'Duplicate embed', '⧉', embedCount(m) >= LIM.embeds) + btn('copy-embed', p, 'Copy embed', 'Copy') + btn('del', p, 'Remove embed', '✕', false, 'del') + '</div>';
+    if (e.collapsed) return h + '</div>';
+    h += '<div class="row">' + field('Title', p + '.title') + field('Title URL', p + '.url', 'https://…') + colorPick(p + '.color') + '</div>' +
+      area('Description', p + '.description', 0, ' maxlength="4096"');
+    if (hasPart(e, 'author')) h += partBox(p, 'author', '<div class="row">' + field('Name', p + '.authorName') + field('Icon URL', p + '.authorIcon', 'https://…') + '</div>');
+    if (hasPart(e, 'image')) h += partBox(p, 'image', field('Image URL', p + '.image', 'https://…'));
+    if (hasPart(e, 'thumbnail')) h += partBox(p, 'thumbnail', field('Thumbnail URL', p + '.thumbnail', 'https://…'));
+    if (hasPart(e, 'footer')) h += partBox(p, 'footer', '<div class="row">' + field('Text', p + '.footerText') + field('Icon URL', p + '.footerIcon', 'https://…') + '</div>');
+    if (hasPart(e, 'timestamp')) h += partBox(p, 'timestamp', '<label class="check"><input type="checkbox" data-p="' + p + '.timestamp"' + (e.timestamp ? ' checked' : '') + '> Show the send time in the footer</label>');
+    if (hasPart(e, 'fields')) h += partBox(p, 'fields', e.fields.map((f, j) => { const fp = p + '.fields.' + j; return '<div class="card" style="margin:8px 0 0"><div class="head"><span class="t">Field ' + (j + 1) + short(f.name) + '</span>' + moveBtns(fp, j, e.fields.length) + btn('del', fp, 'Remove field', '✕', false, 'del') + '</div>' +
+        '<div class="row">' + field('Name', fp + '.name') + '<label class="check none-flex" style="margin-bottom:10px"><input type="checkbox" data-p="' + fp + '.inline"' + (f.inline ? ' checked' : '') + '> Inline</label></div>' +
+        area('Value', fp + '.value', 0, ' style="min-height:50px"') + '</div>'; }).join('') +
+      '<div style="margin-top:8px"><button class="icon" data-act="add-field" data-p="' + p + '"' + (e.fields.length >= LIM.fields ? ' disabled' : '') + '>+ Field</button></div>');
+    const missing = Object.keys(PARTS).filter(k => !hasPart(e, k));
+    if (missing.length) h += '<div class="addbar"><select data-addpart="' + p + '"><option value="">Add to embed…</option>' + missing.map(k => '<option value="' + k + '">' + PARTS[k] + '</option>').join('') + '</select></div>';
+    return h + '</div>';
+  }
+
+  function containerEditor(mp, c) {
+    const p = mp + '.container';
+    let h = '<div class="card" style="border-left-color:' + (c.color || 'var(--line)') + '"><div class="head">' +
+      btn('toggle', p, c.collapsed ? 'Expand' : 'Collapse', c.collapsed ? '▸' : '▾') + '<span class="t">Container</span>' +
+      btn('del-container', mp, 'Remove container', '✕', false, 'del') + '</div>';
+    if (c.collapsed) return h + '</div>';
+    h += '<div class="row">' + colorPick(p + '.color', 'Side color') + '<div></div></div>';
+    h += c.items.map((it, j) => {
+      const ip = p + '.items.' + j;
+      const name = it.type === 'text' ? 'Text' + short(it.content) : it.type === 'sep' ? 'Separator' : 'Link buttons';
+      let b = '<div class="card" style="margin:10px 0 0"><div class="head"><span class="t">' + esc(name) + '</span>' + moveBtns(ip, j, c.items.length) + btn('dup', ip, 'Duplicate', '⧉', c.items.length >= LIM.items) + btn('del', ip, 'Remove', '✕', false, 'del') + '</div>';
+      if (it.type === 'text') b += area('Text', ip + '.content', 0, ' maxlength="4000" style="min-height:60px"');
+      if (it.type === 'sep') b += '<label>Spacing</label><select data-p="' + ip + '.spacing" data-num="1"><option value="1"' + (it.spacing !== 2 ? ' selected' : '') + '>Small</option><option value="2"' + (it.spacing === 2 ? ' selected' : '') + '>Large</option></select>';
+      if (it.type === 'buttons') b += buttonsEditor(ip + '.buttons');
+      return b + '</div>';
     }).join('');
-    $('addEmbed').disabled = state.plain || state.embeds.length >= 10;
+    h += '<div class="addbar"><select data-additem="' + p + '"' + (c.items.length >= LIM.items ? ' disabled' : '') + '><option value="">Add to container…</option><option value="text">Text</option><option value="sep">Separator</option><option value="buttons">Link buttons</option></select></div>';
+    h += '<div class="hint">Containers hold text, separators and link buttons. Veiled cannot show images inside a container. Veiled.js sends containers from bots; check that your webhook accepts them with one test send.</div>';
+    return h + '</div>';
   }
 
-  function onInput(ev) {
-    const t = ev.target, k = t.dataset.k;
-    if (t.id === 'plain') { state.plain = t.checked; save(); renderPreview(); return; }
-    if (!k) return;
-    const val = t.type === 'checkbox' ? t.checked : t.value;
-    if (t.dataset.e !== undefined) {
-      const e = state.embeds[+t.dataset.e];
-      if (t.dataset.f !== undefined) e.fields[+t.dataset.f][k] = val; else e[k] = val;
-      if (k === 'color') t.closest('.embed').style.borderLeftColor = val;
-      if (k === 'title') t.closest('.embed').querySelector('.etitle').textContent = embedLabel(e, +t.dataset.e);
-    } else state[k] = val;
+  function messageEditor(m, i) {
+    const p = String(i), n = state.messages.length;
+    let h = '<div class="card msgcard"><div class="head">' + btn('toggle', p, m.collapsed ? 'Expand' : 'Collapse', m.collapsed ? '▸' : '▾') +
+      '<span class="t">Message ' + (i + 1) + short(m.content || (m.embeds[0] && m.embeds[0].title)) + '</span>' + (n > 1 ? moveBtns(p, i, n) : '') +
+      btn('dup', p, 'Duplicate message', '⧉', n >= LIM.messages) + btn('del', p, 'Remove message', '✕', n === 1, 'del') + '</div>';
+    if (m.collapsed) return h + '</div>';
+    h += '<div class="row">' + field('Username', p + '.username', 'Veiled') + field('Avatar URL', p + '.avatar', 'https://…') + '</div>' +
+      area('Content', p + '.content', LIM.content, ' placeholder="Supports **bold**, *italic*, __underline__, ~~strike~~, `code`, ||spoiler||, # headings, -# small text, > quotes and <t:…> times."');
+    h += m.embeds.map((e, j) => embedEditor(p, e, j, m.embeds.length, m)).join('');
+    if (m.gallery.length) {
+      const gp = p + '.gallery';
+      h += '<div class="card"><div class="head"><span class="t">Images (' + m.gallery.length + ')</span>' + btn('del-gallery', p, 'Remove all images', '✕', false, 'del') + '</div>' +
+        m.gallery.map((u, j) => '<div class="row" style="margin-top:6px"><div><input type="text" data-p="' + gp + '.' + j + '" value="' + esc(u) + '" placeholder="https://…image.png" autocomplete="off" aria-label="Image ' + (j + 1) + ' URL"></div><div class="none-flex">' + moveBtns(gp + '.' + j, j, m.gallery.length) + ' ' + btn('del', gp + '.' + j, 'Remove image', '✕', false, 'del') + '</div></div>').join('') +
+        '<div style="margin-top:8px"><button class="icon" data-act="add-image" data-p="' + p + '"' + (embedCount(m) >= LIM.embeds ? ' disabled' : '') + '>+ Image</button></div>' +
+        '<div class="hint">Each image is sent as its own embed with no side color. Images need a public link; Veiled webhooks cannot upload files.</div></div>';
+    }
+    if (m.container) h += containerEditor(p, m.container);
+    else h += m.rows.map((r, j) => { const rp = p + '.rows.' + j; return '<div class="card"><div class="head"><span class="t">Button row ' + (j + 1) + '</span>' + moveBtns(rp, j, m.rows.length) + btn('del', rp, 'Remove row', '✕', false, 'del') + '</div>' + buttonsEditor(rp + '.buttons') + '</div>'; }).join('');
+    const full = embedCount(m) >= LIM.embeds;
+    h += '<div class="addbar"><select data-add="' + p + '"><option value="">Add…</option>' +
+      '<option value="embed"' + (full ? ' disabled' : '') + '>Embed</option>' +
+      '<option value="image"' + (full ? ' disabled' : '') + '>Images</option>' +
+      '<option value="container"' + (m.container ? ' disabled' : '') + '>Container (text, separators, buttons)</option>' +
+      '<option value="row"' + (m.container || m.rows.length >= LIM.rows ? ' disabled' : '') + '>Link button row</option></select>' +
+      '<button data-act="paste-embed" data-p="' + p + '"' + (full ? ' disabled' : '') + '>Paste embed</button></div>';
+    return h + '</div>';
+  }
+
+  function render() {
+    $('messages').innerHTML = state.messages.map(messageEditor).join('');
+    $('addMessage').disabled = state.messages.length >= LIM.messages;
+    $('jsonSection').hidden = !state.showJson;
+    $('jsonShow').hidden = state.showJson;
+    renderPreview();
+  }
+  const commit = () => { save(); render(); };
+
+  // ---------- events ----------
+  let lastText = null;
+  document.addEventListener('focusin', e => { if (e.target.matches('textarea[data-p], input[type=text][data-p]')) lastText = e.target; });
+  document.addEventListener('input', ev => {
+    const t = ev.target;
+    if (t.id === 'webhook') { state.webhook = t.value; save(); return; }
+    if (t.id === 'tsDate' || t.id === 'tsFmt') return tsUpdate();
+    if (t.dataset.p === undefined || t.type === 'checkbox' || t.tagName === 'SELECT') return;
+    set(t.dataset.p, t.value);
+    if (t.type === 'color') { t.classList.remove('none'); t.title = t.value; const card = t.closest('.card'); card.style.borderLeftColor = t.value; const nb = t.parentElement.querySelector('[data-act=nocolor]'); if (nb) nb.disabled = false; }
     save(); renderPreview();
-  }
-  document.addEventListener('input', onInput);
-  document.addEventListener('change', e => { if (e.target.type === 'checkbox') onInput(e); });
-
-  document.addEventListener('click', ev => {
-    const b = ev.target.closest('button[data-act]');
-    if (!b) return;
-    const i = +b.dataset.e, j = +b.dataset.f;
-    if (b.dataset.act === 'del-embed') state.embeds.splice(i, 1);
-    if (b.dataset.act === 'toggle') state.embeds[i].collapsed = !state.embeds[i].collapsed;
-    if (b.dataset.act === 'up' && i > 0) state.embeds.splice(i - 1, 0, state.embeds.splice(i, 1)[0]);
-    if (b.dataset.act === 'down' && i < state.embeds.length - 1) state.embeds.splice(i + 1, 0, state.embeds.splice(i, 1)[0]);
-    if (b.dataset.act === 'dup' && state.embeds.length < 10) state.embeds.splice(i + 1, 0, JSON.parse(JSON.stringify(state.embeds[i])));
-    if (b.dataset.act === 'add-field') state.embeds[i].fields.push({ name:'', value:'', inline:false });
-    if (b.dataset.act === 'del-field') state.embeds[i].fields.splice(j, 1);
-    save(); renderEmbeds(); renderPreview();
   });
   document.addEventListener('change', ev => {
     const t = ev.target;
-    if (t.dataset.acc === undefined || !t.value) return;
-    const e = state.embeds[+t.dataset.acc];
-    (e.acc = e.acc || []).push(t.value);
-    if (t.value === 'timestamp') e.timestamp = true;
-    if (t.value === 'fields' && !e.fields.length) e.fields.push({ name:'', value:'', inline:false });
-    save(); renderEmbeds(); renderPreview();
+    if (t.type === 'checkbox' && t.dataset.p !== undefined) { set(t.dataset.p, t.checked); save(); renderPreview(); return; }
+    if (t.tagName === 'SELECT' && t.dataset.p !== undefined) { set(t.dataset.p, t.dataset.num ? +t.value : t.value); save(); renderPreview(); return; }
+    if (t.dataset.add !== undefined && t.value) {
+      const m = get(t.dataset.add);
+      if (t.value === 'embed') m.embeds.push(blankEmbed());
+      if (t.value === 'image') m.gallery.push('');
+      if (t.value === 'container') m.container = { color:'', collapsed:false, items:[{ type:'text', content:'' }] };
+      if (t.value === 'row') m.rows.push({ buttons:[{ label:'', url:'' }] });
+      return commit();
+    }
+    if (t.dataset.addpart !== undefined && t.value) {
+      const e = get(t.dataset.addpart);
+      e.acc.push(t.value);
+      if (t.value === 'timestamp') e.timestamp = true;
+      if (t.value === 'fields' && !e.fields.length) e.fields.push({ name:'', value:'', inline:false });
+      return commit();
+    }
+    if (t.dataset.additem !== undefined && t.value) {
+      get(t.dataset.additem).items.push(t.value === 'text' ? { type:'text', content:'' } : t.value === 'sep' ? { type:'sep', spacing:1 } : { type:'buttons', buttons:[{ label:'', url:'' }] });
+      return commit();
+    }
   });
-  $('addEmbed').onclick = () => { state.embeds.push(blankEmbed()); save(); renderEmbeds(); renderPreview(); };
 
+  let embedClip = null;
+  const embedFromJson = o => Object.assign(blankEmbed(), {
+    title:o.title||'', description:o.description||'', url:o.url||'',
+    color: o.color === undefined || o.color === null ? '' : typeof o.color === 'string' ? (/^#[0-9a-f]{6}$/i.test(o.color) ? o.color.toLowerCase() : '') : '#' + (o.color >>> 0).toString(16).padStart(6, '0').slice(-6),
+    authorName:o.author?.name||'', authorIcon:o.author?.icon_url||'',
+    footerText:o.footer?.text||'', footerIcon:o.footer?.icon_url||'',
+    image:o.image?.url||'', thumbnail:o.thumbnail?.url||'', timestamp:!!o.timestamp,
+    fields:(o.fields||[]).slice(0, LIM.fields).map(f => ({ name:f.name||'', value:f.value||'', inline:!!f.inline }))
+  });
+
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('button[data-act]');
+    if (!b) return;
+    const p = b.dataset.p, act = b.dataset.act;
+    if (act === 'del' || act === 'up' || act === 'down' || act === 'dup') {
+      const [list, i] = listOf(p);
+      if (act === 'del') list.splice(i, 1);
+      if (act === 'up' && i > 0) list.splice(i - 1, 0, list.splice(i, 1)[0]);
+      if (act === 'down' && i < list.length - 1) list.splice(i + 1, 0, list.splice(i, 1)[0]);
+      if (act === 'dup') list.splice(i + 1, 0, clone(list[i]));
+    }
+    if (act === 'toggle') { const o = get(p); o.collapsed = !o.collapsed; }
+    if (act === 'nocolor') set(p, '');
+    if (act === 'del-part') {
+      const e = get(p), k = b.dataset.part;
+      e.acc = e.acc.filter(x => x !== k);
+      if (k === 'author') e.authorName = e.authorIcon = '';
+      if (k === 'image') e.image = '';
+      if (k === 'thumbnail') e.thumbnail = '';
+      if (k === 'footer') e.footerText = e.footerIcon = '';
+      if (k === 'timestamp') e.timestamp = false;
+      if (k === 'fields') e.fields = [];
+    }
+    if (act === 'add-field') get(p).fields.push({ name:'', value:'', inline:false });
+    if (act === 'add-button') get(p).push({ label:'', url:'' });
+    if (act === 'add-image') get(p).gallery.push('');
+    if (act === 'del-gallery') get(p).gallery = [];
+    if (act === 'del-container') get(p).container = null;
+    if (act === 'copy-embed') {
+      embedClip = clone(get(p));
+      try { await navigator.clipboard.writeText(JSON.stringify(embedJson(embedClip), null, 2)); } catch {}
+      return setStatus('Embed copied. Use Paste embed in any message.', 'ok');
+    }
+    if (act === 'paste-embed') {
+      let e = null;
+      try { const o = JSON.parse(await navigator.clipboard.readText()); const src = Array.isArray(o.embeds) ? o.embeds[0] : o; if (src && typeof src === 'object' && !Array.isArray(src)) e = embedFromJson(src); } catch {}
+      if (!e && embedClip) e = clone(embedClip);
+      if (!e) return setStatus('Copy an embed first.', 'err');
+      e.collapsed = false;
+      get(p).embeds.push(e);
+      setStatus('Embed pasted.', 'ok');
+    }
+    commit();
+  });
+
+  $('addMessage').onclick = () => { state.messages.push(blankMsg()); commit(); };
   $('clear').onclick = () => {
     if (!confirm('Clear everything, including the webhook URL?')) return;
-    state = { webhook:'', username:'', avatar:'', content:'', plain:false, embeds:[] };
-    save(); syncTop(); renderEmbeds(); renderPreview(); setStatus('');
+    state = { webhook:'', showJson:state.showJson, messages:[blankMsg()] };
+    $('webhook').value = ''; commit(); setStatus('');
+  };
+
+  // ---------- timestamp tool ----------
+  const pad = n => String(n).padStart(2, '0');
+  const localInput = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  $('tsDate').value = localInput(new Date());
+  const tsTag = () => { const d = new Date($('tsDate').value); return isNaN(d) ? '' : '<t:' + Math.floor(d / 1000) + ':' + $('tsFmt').value + '>'; };
+  function tsUpdate() { const t = tsTag(); $('tsOut').textContent = t ? t + '  →  ' + fmtTs(+t.slice(3).split(':')[0], $('tsFmt').value) : ''; }
+  tsUpdate();
+  $('tsCopy').onclick = async () => { try { await navigator.clipboard.writeText(tsTag()); setStatus('Time tag copied.', 'ok'); } catch { setStatus('Copy failed.', 'err'); } };
+  $('tsInsert').onclick = () => {
+    const t = lastText, tag = tsTag();
+    if (!t || !document.body.contains(t)) return setStatus('Click in a text box first.', 'err');
+    const a = t.selectionStart ?? t.value.length, z = t.selectionEnd ?? a;
+    t.value = t.value.slice(0, a) + tag + t.value.slice(z);
+    t.focus(); t.selectionStart = t.selectionEnd = a + tag.length;
+    t.dispatchEvent(new Event('input', { bubbles: true }));
   };
 
   // ---------- send / json ----------
   function setStatus(msg, cls) { const s = $('status'); s.textContent = msg; s.className = cls || ''; }
+  function problems() {
+    const out = [];
+    state.messages.forEach((m, i) => {
+      const n = 'Message ' + (i + 1) + ': ';
+      if (m.content.length > LIM.content) out.push(n + 'content is over ' + LIM.content + ' characters.');
+      if (m.avatar.trim() && !isUrl(m.avatar)) out.push(n + 'avatar URL is not a valid link.');
+      const bs = (m.container ? m.container.items.filter(x => x.type === 'buttons').flatMap(x => x.buttons) : m.rows.flatMap(r => r.buttons));
+      if (bs.some(b => (b.label || b.url) && !(b.label && isUrl(b.url)))) out.push(n + 'each link button needs a label and a valid URL.');
+      if (m.gallery.some(u => u.trim() && !isUrl(u))) out.push(n + 'an image link is not valid.');
+    });
+    return out;
+  }
   $('send').onclick = async () => {
     const url = state.webhook.trim();
     if (!/^https?:\/\/[^/]+\/api\/v1\/webhooks\/[\w-]+\/[\w-]+\/?$/.test(url)) return setStatus('Enter a valid Veiled webhook URL.', 'err');
-    const p = payload();
-    if (!p.content && !p.embeds) return setStatus('Message is empty.', 'err');
-    $('send').disabled = true; setStatus('Sending…');
+    const bad = problems();
+    if (bad.length) return setStatus(bad[0], 'err');
+    const list = allPayloads().filter(hasBody);
+    if (!list.length) return setStatus('All messages are empty.', 'err');
+    $('send').disabled = true;
+    for (let i = 0; i < list.length; i++) {
+      setStatus('Sending ' + (i + 1) + ' of ' + list.length + '…');
+      const err = await sendOne(url, list[i]);
+      if (err) { $('send').disabled = false; return setStatus((list.length > 1 ? 'Message ' + (i + 1) + ': ' : '') + err, 'err'); }
+      if (i < list.length - 1) await new Promise(r => setTimeout(r, 600));
+    }
+    $('send').disabled = false;
+    setStatus(list.length > 1 ? 'Sent ' + list.length + ' messages.' : 'Sent.', 'ok');
+  };
+  async function sendOne(url, p) {
     try {
       let r = null;
       try { r = await fetch('api/send', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ url, payload: p }) }); } catch {}
       const viaServer = r && (r.headers.get('content-type') || '').includes('application/json');
       if (!viaServer) {
         try { r = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(p) }); }
-        catch { $('send').disabled = false; return setStatus('The browser blocked this request (CORS). Run Veilhook locally to send.', 'err'); }
+        catch { return 'The browser blocked this request (CORS). Run Veilhook locally to send.'; }
       }
-      if (r.ok) setStatus('Sent.', 'ok');
-      else { let m = ''; try { const j = await r.json(); m = j.error || j.message || ''; } catch {} setStatus('Veiled error ' + r.status + (m ? ': ' + m : ''), 'err'); }
-    } catch { setStatus('Could not reach the Veilhook server.', 'err'); }
-    $('send').disabled = false;
+      if (r.ok) return '';
+      let m = ''; try { const j = await r.json(); m = j.error || j.message || ''; } catch {}
+      return 'Veiled error ' + r.status + (m ? ': ' + m : '');
+    } catch { return 'Could not reach the Veilhook server.'; }
+  }
+
+  function importJson(raw) {
+    const j = JSON.parse(raw);
+    const arr = Array.isArray(j) ? j : Array.isArray(j.messages) ? j.messages : [j];
+    if (!arr.length || arr.some(o => !o || typeof o !== 'object')) throw new Error('bad');
+    state.messages = arr.slice(0, LIM.messages).map(o => {
+      const m = Object.assign(blankMsg(), { content:o.content||'', username:o.username||'', avatar:o.avatar_url||'' });
+      m.embeds = (o.embeds||[]).slice(0, LIM.embeds).map(embedFromJson);
+      const comps = Array.isArray(o.components) ? o.components : [];
+      const btns = c => (c.components||[]).filter(b => b.type === 2 && b.url).map(b => ({ label:b.label||'', url:b.url }));
+      const cont = comps.find(c => c.type === 17);
+      if (cont) m.container = { collapsed:false, color: cont.accent_color === undefined ? '' : '#' + (cont.accent_color >>> 0).toString(16).padStart(6, '0'),
+        items:(cont.components||[]).map(c => c.type === 10 ? { type:'text', content:c.content||'' } : c.type === 14 ? { type:'sep', spacing:c.spacing === 2 ? 2 : 1 } : c.type === 1 ? { type:'buttons', buttons:btns(c) } : null).filter(Boolean) };
+      else m.rows = comps.filter(c => c.type === 1).map(c => ({ buttons:btns(c) })).filter(r => r.buttons.length);
+      return m;
+    });
+  }
+
+  const codeSnippet = () => 'const WEBHOOK_URL = process.env.WEBHOOK_URL;\nconst messages = ' + JSON.stringify(allPayloads().filter(hasBody), null, 2) +
+    ';\n\nfor (const message of messages) {\n  const res = await fetch(WEBHOOK_URL, {\n    method: "POST",\n    headers: { "Content-Type": "application/json" },\n    body: JSON.stringify(message),\n  });\n  if (!res.ok) throw new Error(`Veiled returned ${res.status}: ${await res.text()}`);\n}\n';
+  const openEditor = () => { state.showJson = true; save(); render(); $('jsonEdit').value = exportJson(); $('json').hidden = true; $('jsonEditWrap').hidden = false; $('jsonMode').textContent = 'View'; $('jsonEdit').focus(); };
+  const closeEditor = () => { $('json').hidden = false; $('jsonEditWrap').hidden = true; $('jsonMode').textContent = 'Edit'; };
+  $('jsonMode').onclick = () => $('jsonEditWrap').hidden ? openEditor() : closeEditor();
+  $('jsonCancel').onclick = closeEditor;
+  $('jsonApply').onclick = () => {
+    try { importJson($('jsonEdit').value); closeEditor(); commit(); setStatus('JSON applied.', 'ok'); }
+    catch { setStatus('Invalid JSON.', 'err'); }
   };
-  $('copyjson').onclick = async () => {
-    try { await navigator.clipboard.writeText(JSON.stringify(payload(), null, 2)); setStatus('JSON copied.', 'ok'); }
-    catch { setStatus('Copy failed.', 'err'); }
-  };
-  $('importjson').onclick = () => {
-    const raw = prompt('Paste webhook message JSON:');
-    if (!raw) return;
-    try {
-      const j = JSON.parse(raw);
-      state.content = j.content || ''; state.username = j.username || ''; state.avatar = j.avatar_url || '';
-      state.embeds = (j.embeds || []).slice(0, 10).map(o => ({
-        title:o.title||'', description:o.description||'', url:o.url||'',
-        color:'#' + ((o.color ?? 0x9693a7) >>> 0).toString(16).padStart(6, '0').slice(-6),
-        authorName:o.author?.name||'', authorIcon:o.author?.icon_url||'',
-        footerText:o.footer?.text||'', footerIcon:o.footer?.icon_url||'',
-        image:o.image?.url||'', thumbnail:o.thumbnail?.url||'', timestamp:!!o.timestamp,
-        fields:(o.fields||[]).map(f => ({ name:f.name||'', value:f.value||'', inline:!!f.inline }))
-      }));
-      save(); syncTop(); renderEmbeds(); renderPreview(); setStatus('Imported.', 'ok');
-    } catch { setStatus('Invalid JSON.', 'err'); }
+  $('jsonHide').onclick = () => { state.showJson = false; closeEditor(); commit(); };
+  $('jsonShow').onclick = () => { state.showJson = true; commit(); };
+  $('options').onchange = async ev => {
+    const v = ev.target.value; ev.target.value = '';
+    if (v === 'json') { state.showJson = !state.showJson; closeEditor(); commit(); }
+    if (v === 'edit') openEditor();
+    if (v === 'copy' || v === 'code') {
+      try { await navigator.clipboard.writeText(v === 'copy' ? exportJson() : codeSnippet()); setStatus(v === 'copy' ? 'JSON copied.' : 'Code copied.', 'ok'); }
+      catch { setStatus('Copy failed.', 'err'); }
+    }
   };
 
-  function syncTop() { ['webhook','username','avatar','content'].forEach(k => $(k).value = state[k] || ''); $('plain').checked = !!state.plain; }
-  syncTop(); renderEmbeds(); renderPreview();
+  $('webhook').value = state.webhook || '';
+  render();
 })();
 </script>
 </body>

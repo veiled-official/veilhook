@@ -10,6 +10,20 @@ npm start
 
 Open http://127.0.0.1:4173.
 
+## Features
+
+- Several messages, sent in order with one click.
+- Embeds with optional parts (author, image, thumbnail, footer, timestamp, fields). Each part has a remove button.
+- No color means no side bar.
+- Image lists, sent as image-only embeds.
+- Link button rows, or one container with text, separators and link buttons.
+- Reorder, collapse, duplicate, copy and paste for embeds and messages.
+- Time tag helper (`<t:unix:format>`).
+- JSON viewer and editor (show or hide), and a JavaScript code export.
+- The preview follows the Veiled renderer: `#` headings, `-#` small text, `>` quotes, lists and time tags.
+
+Veiled webhooks accept JSON only, so they cannot upload files. Images need a public URL.
+
 ## Settings
 
 - `PORT`: server port. Default `4173`.
