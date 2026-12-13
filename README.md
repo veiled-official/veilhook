@@ -15,7 +15,8 @@ Open http://127.0.0.1:4173.
 - Several messages, sent in order with one click.
 - Embeds with optional parts (author, image, thumbnail, footer, timestamp, fields). Each part has a remove button.
 - No color means no side bar.
-- Image lists, sent as image-only embeds.
+- Image lists, sent together in one box with an optional side color, or at the top of a container.
+- Separators with a visible or invisible line.
 - Link button rows, or one container with text, separators and link buttons.
 - Reorder, collapse, duplicate, copy and paste for embeds and messages.
 - Time tag helper (`<t:unix:format>`).
