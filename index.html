@@ -112,6 +112,9 @@
   .ve.vc { border-radius: 12px; border-color: rgba(255,255,255,.1); background: #1d1e22; }
   .vc > .in { padding: 12px; }
   .vc > .in > * + * { margin-top: 12px; }
+  .vc .sect { display: flex; gap: 12px; align-items: flex-start; }
+  .vc .sect .txt { flex: 1; min-width: 0; }
+  .vc .sect .thumb { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; flex: none; }
   .vc .sep { margin-bottom: 8px; }
   .vc .sep.lg { margin-bottom: 16px; }
   .vc .txt { font-size: 14px; }
@@ -270,7 +273,11 @@
     const urls = images.filter(isUrl).slice(0, LIM.images);
     const comps = urls.length ? [{ type: 12, items: urls.map(u => ({ media: { url: u.trim() } })) }] : [];
     items.forEach(it => {
-      if (it.type === 'text' && it.content.trim()) comps.push({ type: 10, content: it.content });
+      if (it.type === 'text' && it.content.trim()) {
+        const t = { type: 10, content: it.content };
+        // A text with a thumbnail becomes a section (type 9) with the image as its accessory.
+        comps.push(isUrl(it.thumb) ? { type: 9, components: [t], accessory: { type: 11, media: { url: it.thumb.trim() } } } : t);
+      }
       if (it.type === 'sep') comps.push(it.hidden ? { type: 10, content: it.spacing === 2 ? SPACER + '\n' + SPACER : SPACER } : { type: 14, divider: true, spacing: it.spacing === 2 ? 2 : 1 });
       if (it.type === 'buttons') { const b = buttonsJson(it.buttons); if (b.length) comps.push({ type: 1, components: b }); }
     });
@@ -374,6 +381,7 @@
     let h = '<div class="ve vc"><div class="in" style="border-left-color:' + (c.accent_color !== undefined ? '#' + c.accent_color.toString(16).padStart(6, '0') : 'rgba(255,255,255,.15)') + '">';
     c.components.forEach(x => {
       if (x.type === 12) h += '<div class="gal g' + Math.min(x.items.length, 5) + '">' + x.items.map(i => '<img src="' + esc(i.media.url) + '" alt="">').join('') + '</div>';
+      if (x.type === 9) h += '<div class="sect"><div class="txt md">' + md(x.components.map(t => t.content).join('\n'), { links: true }) + '</div><img class="thumb" src="' + esc(x.accessory.media.url) + '" alt=""></div>';
       if (x.type === 10) h += '<div class="txt md">' + md(x.content, { links: true }) + '</div>';
       if (x.type === 14) h += '<div class="sep' + (x.spacing === 2 ? ' lg' : '') + '"></div>';
       if (x.type === 1) h += btnsHtml(x.components);
@@ -464,7 +472,7 @@
       const ip = p + '.items.' + j;
       const name = it.type === 'text' ? 'Text' + short(it.content) : it.type === 'sep' ? 'Separator' + (it.hidden ? ' (invisible)' : '') : 'Link buttons';
       let b = '<div class="card" style="margin:10px 0 0"><div class="head"><span class="t">' + esc(name) + '</span>' + moveBtns(ip, j, c.items.length) + btn('dup', ip, 'Duplicate', '⧉', c.items.length >= LIM.items) + btn('del', ip, 'Remove', '✕', false, 'del') + '</div>';
-      if (it.type === 'text') b += area('Text', ip + '.content', 0, ' maxlength="4000" style="min-height:60px"');
+      if (it.type === 'text') b += area('Text', ip + '.content', 0, ' maxlength="4000" style="min-height:60px"') + field('Thumbnail URL (optional)', ip + '.thumb', 'https://…');
       if (it.type === 'sep') b += '<label>Line</label><select data-p="' + ip + '.hidden" data-num="1"><option value="0"' + (!it.hidden ? ' selected' : '') + '>Visible</option><option value="1"' + (it.hidden ? ' selected' : '') + '>Invisible</option></select>';
       if (it.type === 'sep') b += '<label>Spacing</label><select data-p="' + ip + '.spacing" data-num="1"><option value="1"' + (it.spacing !== 2 ? ' selected' : '') + '>Small</option><option value="2"' + (it.spacing === 2 ? ' selected' : '') + '>Large</option></select>';
       if (it.type === 'buttons') b += buttonsEditor(ip + '.buttons');
@@ -690,6 +698,7 @@
       m.gallery = comps.concat(inner).filter(c => c.type === 12).flatMap(c => (c.items||[]).map(i => i.media?.url)).filter(Boolean).slice(0, LIM.images);
       const color = cont?.accent_color === undefined ? '' : '#' + (cont.accent_color >>> 0).toString(16).padStart(6, '0');
       const items = inner.map(c => {
+        if (c.type === 9) return { type:'text', content:(c.components||[]).map(t => t.content).join('\n'), thumb:c.accessory?.media?.url||'' };
         if (c.type === 10) return /^\u200b(\n\u200b)?$/.test(c.content) ? { type:'sep', hidden:1, spacing:c.content.length > 1 ? 2 : 1 } : { type:'text', content:c.content||'' };
         if (c.type === 14) return { type:'sep', spacing:c.spacing === 2 ? 2 : 1 };
         return c.type === 1 ? { type:'buttons', buttons:btns(c) } : null;
