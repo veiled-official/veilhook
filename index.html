@@ -10,8 +10,8 @@
 <meta name="description" content="Design and preview Veiled webhook messages. No login.">
 <style>
   :root {
-    --bg: #151419; --panel: #1d1c23; --panel2: #24232b; --line: #34323d;
-    --text: #efeef4; --muted: #9693a7; --accent: #8b7cf6; --accent2: #e4e4e7;
+    --bg: #1e1f22; --panel: #2b2d31; --panel2: #313338; --line: #3f4147;
+    --text: #efeef4; --muted: #a0a2ab; --accent: #5865f2; --accent2: #4752c4;
     --danger: #ef4444; --ok: #22c55e;
   }
   * { box-sizing: border-box; }
@@ -19,18 +19,19 @@
   body { background: var(--bg); color: var(--text); font: 14px/1.4 "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif; }
   header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
   header h1 { font-size: 16px; margin: 0; letter-spacing: .02em; }
-  header h1 span { color: var(--accent); }
+  header h1 span { color: #8b7cf6; }
   header .sp { flex: 1; }
   main { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(340px, 1fr); height: calc(100% - 53px); }
   .col { overflow-y: auto; padding: 16px 20px 40px; }
+  .col.editor { background: var(--panel); }
   .col.editor { border-right: 1px solid var(--line); }
   @media (max-width: 800px) {
     main { grid-template-columns: 1fr; height: auto; }
     .col { overflow: visible; }
     .col.editor { border-right: 0; border-bottom: 1px solid var(--line); }
   }
-  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-  input[type=text], input[type=url], input[type=datetime-local], textarea, select {
+  label { display: block; font-weight: 600; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=url], input[type=date], input[type=time], input[type=datetime-local], textarea, select {
     width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
     padding: 8px 10px; border-radius: 6px; font: inherit; outline: none;
   }
@@ -43,26 +44,64 @@
   .row > .none-flex, .row.auto > * { flex: none; }
   button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 7px 12px; border-radius: 6px; font: inherit; cursor: pointer; }
   button:hover { border-color: var(--accent); }
-  button.primary { background: #fff; border-color: #fff; color: #000; font-weight: 600; }
-  button.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+  button.primary, button.blue { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover, button.blue:hover { background: var(--accent2); border-color: var(--accent2); }
+  button.sm { padding: 5px 10px; font-size: 13px; }
   button.danger:hover, button.icon.del:hover { border-color: var(--danger); color: var(--danger); }
   button:disabled { opacity: .45; cursor: default; border-color: var(--line); }
-  button.icon { padding: 3px 8px; font-size: 12px; }
+  button.icon { padding: 4px 6px; font-size: 12px; display: inline-flex; align-items: center; background: transparent; border-color: transparent; color: #d4d7dc; }
+  button.icon:hover:not(:disabled) { color: var(--text); background: var(--panel2); border-color: transparent; }
+  button.icon[data-act=copy-embed] { border-color: var(--line); color: var(--text); padding: 4px 8px; }
+  details.prof summary { list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.prof summary::-webkit-details-marker { display: none; }
+  .ic { width: 18px; height: 18px; flex: none; }
+  details.prof > summary > .ic { width: 16px; height: 16px; transition: transform .15s; }
+  details.prof[open] > summary > .ic { transform: rotate(90deg); }
+  .acch { display: flex; align-items: center; justify-content: space-between; }
+  details.lb { margin: 4px 0; }
+  details.lb summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; background: rgba(88,101,242,.1); border: 1px solid rgba(88,101,242,.3); color: #9b9ca3; font-size: 16px; font-weight: 600; }
+  details.lb summary::-webkit-details-marker { display: none; }
+  details.lb summary:hover { background: rgba(88,101,242,.15); }
+  .lbi { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; background: #4e5058; color: #f9fafb; }
+  .lbi .ic { width: 16px; height: 16px; }
+  .lbt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dd > button { display: inline-flex; align-items: center; gap: 6px; }
+  .dd > button .ic { width: 16px; height: 16px; }
+  .bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .card.msgcard { background: none; border: 0; padding: 0; }
+  .msgcard > .head > .grip { display: none; }
   button.wide { width: 100%; margin-top: 4px; }
-  .section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px 14px; margin-bottom: 14px; }
+  .section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 14px; margin-bottom: 14px; }
   .section > h2 { font-size: 13px; margin: 12px 0 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
   .section > h2 .sp { flex: 1; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
   .card .card { background: var(--panel2); }
   .card .card .card { background: var(--panel); }
-  .msgcard { border-left-color: var(--accent); }
+  .card.box { border-left: 4px solid var(--line); }
+  .card > .row + .card { margin-top: 12px; }
+  .msgcard { background: #26272b; }
   .head { display: flex; align-items: center; gap: 6px; }
-  .head .t { flex: 1; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .head .t { flex: 1; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .part { background: var(--panel2); border-radius: 6px; padding: 6px 10px 10px; margin-top: 10px; }
   .card .card .part { background: var(--panel); }
   .part > .head label { margin: 4px 0 0; flex: 1; font-weight: 600; color: var(--text); }
-  .addbar { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .addbar select { width: auto; flex: 1; min-width: 160px; }
+  .addbar { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .grip { display: inline-flex; color: #d4d7dc; user-select: none; }
+  .dd { position: relative; display: inline-block; }
+  .menu { position: absolute; z-index: 20; left: 0; top: calc(100% + 4px); min-width: 240px; background: #111214; border: 1px solid var(--line); border-radius: 8px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .menu[hidden] { display: none; }
+  .menu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 10px; border-radius: 6px; }
+  .menu button:hover:not(:disabled) { background: var(--panel); }
+  .menu i { display: inline-flex; }
+  .menu .ic { color: #d4d7dc; }
+  .seg { display: flex; background: var(--bg); border-radius: 8px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; border: 0; background: transparent; }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  details.prof { margin: 0; }
+  details.prof summary { cursor: pointer; font-size: 16px; font-weight: 700; line-height: 24px; color: #d4d7dc; padding: 4px 0; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .pick button { display: flex; flex-direction: column; gap: 6px; text-align: center; padding: 16px 14px; border-radius: 10px; background: var(--panel2); }
+  .pick button span { color: var(--muted); font-size: 13px; }
   .check { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; margin-top: 10px; }
   .check input { margin: 0; }
   #status { font-size: 12px; margin-left: 4px; }
@@ -106,15 +145,15 @@
   .ve .foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: #a1a1aa; }
   .ve .foot img { width: 20px; height: 20px; border-radius: 50%; }
   .ve .txt { font-size: 15px; line-height: 1.375; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .ve .sep { height: 1px; background: rgba(255,255,255,.1); margin: 8px 0; }
-  .ve .sep.lg { margin: 16px 0; }
+  .sep { height: 1px; background: rgba(255,255,255,.1); margin: 8px 0; }
+  .sep.lg { margin: 16px 0; }
   .ve .txt + .txt { margin-top: 8px; }
   .ve.vc { border-radius: 12px; border-color: rgba(255,255,255,.1); background: #1d1e22; }
   .vc > .in { padding: 12px; }
   .vc > .in > * + * { margin-top: 12px; }
-  .vc .sect { display: flex; gap: 12px; align-items: flex-start; }
-  .vc .sect .txt { flex: 1; min-width: 0; }
-  .vc .sect .thumb { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; flex: none; }
+  .sect { display: flex; gap: 12px; align-items: flex-start; }
+  .sect .txt { flex: 1; min-width: 0; }
+  .sect .thumb { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; flex: none; }
   .vc .sep { margin-bottom: 8px; }
   .vc .sep.lg { margin-bottom: 16px; }
   .vc .txt { font-size: 14px; }
@@ -146,37 +185,54 @@
   .md a { color: #00a8fc; text-decoration: none; }
   .md a:hover { text-decoration: underline; }
   .empty { color: #9693a7; }
+  button.icon[data-act=up]:disabled, button.icon[data-act=down]:disabled { display: none; }
+  .grip { cursor: grab; }
+  input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0; padding: 0; display: grid; place-content: center; border: 1px solid #6d6f78; border-radius: 6px; background: #1e1f22; cursor: pointer; }
+  input[type=checkbox]:checked { background: #5865f2; border-color: #5865f2; }
+  input[type=checkbox]:checked::after { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  input[type=checkbox]:focus-visible { outline: 2px solid #00a8fc; outline-offset: 2px; }
+  .check { font-size: 14px; gap: 8px; }
+  .cnt { font-weight: 400; font-style: italic; margin-left: 6px; }
+  .color { display: flex; gap: 8px; }
+  .color input[type=text] { flex: 1; min-width: 0; }
+  .color input[type=color] { flex: none; width: 38px; height: 38px; }
+  .urlrow { align-items: flex-end; }
+  input[type=date], input[type=time] { width: 100%; color-scheme: dark; }
+  details.sub { border-top: 1px solid var(--line); padding: 6px 0; }
+  details.field { border-top: 0; padding: 0 0 0 8px; }
+  summary .tools { margin-left: auto; display: inline-flex; gap: 2px; }
+  .ve .author a { color: inherit; }
 </style>
 </head>
 <body>
 <header>
   <h1><span>Veiled</span> Webhooks</h1>
-  <div class="sp"></div>
-  <button id="clear" class="danger">Clear all</button>
 </header>
 
 <main>
   <div class="col editor">
+    <div class="bar">
+        <div class="dd"><button id="optBtn" data-menu>Options<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg></button><div class="menu" hidden>
+          <button data-opt="json"><i data-ic="braces"></i>Show or hide JSON</button>
+          <button data-opt="edit"><i data-ic="pencil"></i>JSON editor</button>
+          <button data-opt="copy"><i data-ic="copy"></i>Copy JSON</button>
+          <button data-opt="code"><i data-ic="code"></i>Copy code (JavaScript)</button>
+        </div></div>
+        <button id="clear">Clear All</button>
+    </div>
     <div class="section">
-      <h2>Webhook</h2>
       <label for="webhook">Webhook URL</label>
       <input type="text" id="webhook" placeholder="https://api.veiled.lol/api/v1/webhooks/<id>/<token>" autocomplete="off" spellcheck="false">
       <div class="hint">Saved only in this browser. The Veilhook server forwards your messages to Veiled and stores nothing.</div>
       <div class="row auto" style="margin-top:12px; align-items:center; flex-wrap:wrap">
         <button id="send" class="primary">Send</button>
-        <select id="options" style="width:auto" aria-label="Options">
-          <option value="">Options…</option>
-          <option value="json">Show or hide JSON</option>
-          <option value="edit">JSON editor</option>
-          <option value="copy">Copy JSON</option>
-          <option value="code">Copy code (JavaScript)</option>
-        </select>
         <span id="status"></span>
       </div>
     </div>
 
     <div id="messages"></div>
-    <button id="addMessage" class="wide">+ Add message</button>
+    <div id="picker"></div>
+    <button id="addMessage" class="wide blue">Add Message</button>
 
     <div class="section" style="margin-top:14px">
       <h2>Timestamp</h2>
@@ -217,25 +273,53 @@
 
 <script>
 (() => {
-  const KEY = 'veiled-webhook-v2';
-  const LIM = { content: 2000, embeds: 10, fields: 25, rows: 5, buttons: 5, items: 10, images: 10, messages: 10 };
-  const blankEmbed = () => ({ title:'', description:'', url:'', color:'', authorName:'', authorIcon:'', footerText:'', footerIcon:'', image:'', thumbnail:'', timestamp:false, fields:[], collapsed:false, acc:[] });
-  const blankMsg = () => ({ username:'', avatar:'', content:'', embeds:[], gallery:[], galleryColor:'', head:false, rows:[], container:null, collapsed:false });
-  let state = { webhook:'', showJson:true, messages:[Object.assign(blankMsg(), { content:'Hello from Veiled.' })] };
+  const KEY = 'veiled-webhook-v3';
+  const LIM = { content: 2000, text: 4000, embeds: 10, fields: 25, rows: 5, buttons: 5, items: 10, images: 10, messages: 10 };
+  const blankEmbed = () => ({ title:'', description:'', url:'', color:'', authorName:'', authorUrl:'', authorIcon:'', footerText:'', footerIcon:'', image:'', thumbnail:'', date:'', time:'', fields:[], collapsed:false, acc:[] });
+  const blankItem = {
+    text: () => ({ t:'text', content:'', acc:null }),
+    gallery: () => ({ t:'gallery', urls:[''] }),
+    sep: () => ({ t:'sep', line:true, spacing:1 }),
+    row: () => ({ t:'row', buttons:[{ label:'', url:'' }] }),
+    box: () => ({ t:'box', color:'', collapsed:false, items:[{ t:'text', content:'', acc:null }] }),
+  };
+  const blankMsg = type => ({ type: type || 'std', username:'', avatar:'', content:'', embeds:[], rows:[], items: type === 'comp' ? [blankItem.text()] : [], head:false, profOpen:false, collapsed:false });
+  let state = { webhook:'', showJson:true, messages:[] };
+  const stampParts = d => { const n = x => String(x).padStart(2, '0'); return isNaN(d) ? { date:'', time:'' } : { date: d.getFullYear() + '-' + n(d.getMonth() + 1) + '-' + n(d.getDate()), time: n(d.getHours()) + ':' + n(d.getMinutes()) }; };
 
-  // Load saved state. Migrate the single-message v1 format.
+  // v2 messages kept images and one container beside the content. v3 puts everything in one ordered list.
+  const fromV2 = m => {
+    const o = Object.assign(blankMsg(), m);
+    o.embeds = (m.embeds || []).map(e => Object.assign(blankEmbed(), e, { acc: e.acc || [], fields: e.fields || [] }));
+    o.rows = m.rows || [];
+    delete o.gallery; delete o.galleryColor; delete o.container;
+    const gal = (m.gallery || []).filter(Boolean);
+    if (m.container || gal.length) {
+      o.type = 'comp'; o.rows = []; o.content = ''; o.items = m.content ? [{ t:'text', content:m.content, acc:null }] : [];
+      const kids = gal.length ? [{ t:'gallery', urls:gal }] : [];
+      ((m.container && m.container.items) || []).forEach(it => kids.push(
+        it.type === 'text' ? { t:'text', content:it.content || '', acc: it.thumb ? { k:'thumb', url:it.thumb } : null } :
+        it.type === 'sep' ? { t:'sep', line:!it.hidden, spacing: it.spacing === 2 ? 2 : 1 } : { t:'row', buttons: it.buttons || [] }));
+      o.items.push({ t:'box', color: (m.container ? m.container.color : m.galleryColor) || '', collapsed:false, items:kids });
+    }
+    return o;
+  };
+
+  // Load saved state. Migrate the v2 and v1 formats.
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
+    const v2 = JSON.parse(localStorage.getItem('veiled-webhook-v2'));
     if (s && Array.isArray(s.messages)) state = Object.assign(state, s);
+    else if (v2 && Array.isArray(v2.messages)) state = Object.assign(state, { webhook:v2.webhook || '', showJson:v2.showJson !== false, messages:v2.messages.map(fromV2) });
     else {
       const o = JSON.parse(localStorage.getItem('veiled-webhook-v1'));
-      if (o && typeof o === 'object') state = { webhook:o.webhook||'', showJson:true, messages:[Object.assign(blankMsg(), {
+      if (o && typeof o === 'object') state = { webhook:o.webhook||'', showJson:true, messages:[fromV2({
         username:o.username||'', avatar:o.avatar||'', content:o.content||'',
         embeds:(o.plain ? [] : (o.embeds||[]).map(e => Object.assign(blankEmbed(), e)))
       })] };
     }
   } catch {}
-  state.messages.forEach(m => { Object.assign(m, Object.assign(blankMsg(), m)); m.embeds.forEach(e => { e.acc = e.acc || []; e.fields = e.fields || []; }); });
+  state.messages.forEach(m => { Object.assign(m, Object.assign(blankMsg(m.type), m)); m.embeds.forEach(e => { const on = e.timestamp === true; delete e.timestamp; Object.assign(e, Object.assign(blankEmbed(), e)); if (on) Object.assign(e, stampParts(new Date())); }); });
 
   const $ = id => document.getElementById(id);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
@@ -257,48 +341,51 @@
     if (e.description) o.description = e.description;
     if (isUrl(e.url)) o.url = e.url.trim();
     if (e.color) o.color = hexInt(e.color);
-    if (e.authorName) o.author = { name: e.authorName, ...(isUrl(e.authorIcon) && { icon_url: e.authorIcon.trim() }) };
+    if (e.authorName) o.author = { name: e.authorName, ...(isUrl(e.authorUrl) && { url: e.authorUrl.trim() }), ...(isUrl(e.authorIcon) && { icon_url: e.authorIcon.trim() }) };
     if (e.footerText) o.footer = { text: e.footerText, ...(isUrl(e.footerIcon) && { icon_url: e.footerIcon.trim() }) };
     if (isUrl(e.image)) o.image = { url: e.image.trim() };
     if (isUrl(e.thumbnail)) o.thumbnail = { url: e.thumbnail.trim() };
-    if (e.timestamp) o.timestamp = new Date().toISOString();
+    if (e.date) o.timestamp = new Date(e.date + 'T' + (e.time || '00:00')).toISOString();
     const f = e.fields.filter(f => f.name && f.value).map(f => ({ name: f.name, value: f.value, inline: !!f.inline }));
     if (f.length) o.fields = f;
     return o;
   }
   const buttonsJson = bs => bs.filter(b => b.label && isUrl(b.url)).map(b => ({ type: 2, style: 5, label: b.label, url: b.url.trim() }));
   // Veiled ignores divider:false, so an invisible divider is sent as blank text.
-  const SPACER = '\u200b';
-  function containerJson(items, color, images) {
-    const urls = images.filter(isUrl).slice(0, LIM.images);
-    const comps = urls.length ? [{ type: 12, items: urls.map(u => ({ media: { url: u.trim() } })) }] : [];
-    items.forEach(it => {
-      if (it.type === 'text' && it.content.trim()) {
-        const t = { type: 10, content: it.content };
-        // A text with a thumbnail becomes a section (type 9) with the image as its accessory.
-        comps.push(isUrl(it.thumb) ? { type: 9, components: [t], accessory: { type: 11, media: { url: it.thumb.trim() } } } : t);
-      }
-      if (it.type === 'sep') comps.push(it.hidden ? { type: 10, content: it.spacing === 2 ? SPACER + '\n' + SPACER : SPACER } : { type: 14, divider: true, spacing: it.spacing === 2 ? 2 : 1 });
-      if (it.type === 'buttons') { const b = buttonsJson(it.buttons); if (b.length) comps.push({ type: 1, components: b }); }
-    });
-    if (!comps.length) return null;
-    const o = { type: 17, components: comps };
-    if (color) o.accent_color = hexInt(color);
+  const SPACER = '​';
+  function compJson(x) {
+    if (x.t === 'text') {
+      if (!x.content.trim()) return null;
+      const t = { type: 10, content: x.content }, a = x.acc;
+      // A text with an accessory becomes a section (type 9).
+      if (a && a.k === 'thumb' && isUrl(a.url)) return { type: 9, components: [t], accessory: { type: 11, media: { url: a.url.trim() } } };
+      if (a && a.k === 'link' && a.label && isUrl(a.url)) return { type: 9, components: [t], accessory: { type: 2, style: 5, label: a.label, url: a.url.trim() } };
+      return t;
+    }
+    if (x.t === 'gallery') { const u = x.urls.filter(isUrl).slice(0, LIM.images); return u.length ? { type: 12, items: u.map(m => ({ media: { url: m.trim() } })) } : null; }
+    if (x.t === 'sep') return x.line ? { type: 14, divider: true, spacing: x.spacing === 2 ? 2 : 1 } : { type: 10, content: x.spacing === 2 ? SPACER + '\n' + SPACER : SPACER };
+    if (x.t === 'row') { const b = buttonsJson(x.buttons); return b.length ? { type: 1, components: b } : null; }
+    const kids = x.items.map(compJson).filter(Boolean);
+    if (!kids.length) return null;
+    const o = { type: 17, components: kids };
+    if (x.color) o.accent_color = hexInt(x.color);
     return o;
   }
   function payloadOf(m) {
     const p = {};
-    if (m.content.trim()) p.content = m.content;
     const id = m.head ? m : state.messages[0]; // continuation messages reuse the first message's name and icon
     if (id.username.trim()) p.username = id.username.trim();
     if (isUrl(id.avatar)) p.avatar_url = id.avatar.trim();
+    if (m.type === 'comp') {
+      const c = m.items.map(compJson).filter(Boolean);
+      if (c.length) p.components = c;
+      return p;
+    }
+    if (m.content.trim()) p.content = m.content;
     const embeds = m.embeds.map(embedJson).filter(o => Object.keys(o).length);
     if (embeds.length) p.embeds = embeds.slice(0, LIM.embeds);
-    // Images share one box: at the top of the container, or in a box of their own.
-    const box = m.container ? containerJson(m.container.items, m.container.color, m.gallery) : containerJson([], m.galleryColor, m.gallery);
-    const rows = m.container ? [] : m.rows.map(r => buttonsJson(r.buttons)).filter(b => b.length).map(b => ({ type: 1, components: b }));
-    const comps = (box ? [box] : []).concat(rows);
-    if (comps.length) p.components = comps;
+    const rows = m.rows.map(r => buttonsJson(r.buttons)).filter(b => b.length).map(b => ({ type: 1, components: b }));
+    if (rows.length) p.components = rows;
     return p;
   }
   const hasBody = p => !!(p.content || p.embeds || p.components);
@@ -367,155 +454,182 @@
   const btnsHtml = bs => '<div class="vbtns">' + bs.map(b => '<a class="vbtn" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">' + esc(b.label) + ICON_LINK + '</a>').join('') + '</div>';
   function embedHtml(o, now) {
     let main = '';
-    if (o.author) main += '<div class="author">' + (o.author.icon_url ? '<img src="' + esc(o.author.icon_url) + '" alt="">' : '') + esc(o.author.name) + '</div>';
+    if (o.author) main += '<div class="author">' + (o.author.icon_url ? '<img src="' + esc(o.author.icon_url) + '" alt="">' : '') + (o.author.url ? '<a href="' + esc(o.author.url) + '" target="_blank" rel="noopener noreferrer">' + esc(o.author.name) + '</a>' : esc(o.author.name)) + '</div>';
     if (o.title) main += '<div class="title md">' + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">' + md(o.title, { inline: true }) + '</a>' : md(o.title, { inline: true })) + '</div>';
     if (o.description) main += '<div class="desc md">' + md(o.description, { links: true }) + '</div>';
     if (o.fields) main += '<div class="fields">' + o.fields.map(f => '<div class="f' + (f.inline ? ' inline' : '') + '"><div class="fn md">' + md(f.name, { inline: true }) + '</div><div class="fv md">' + md(f.value, { links: true }) + '</div></div>').join('') + '</div>';
     let h = '<div class="ve"><div class="in" style="border-left-color:' + (o.color !== undefined ? '#' + o.color.toString(16).padStart(6, '0') : 'transparent') + '">';
     h += (main || o.thumbnail) ? '<div class="flex"><div class="main">' + main + '</div>' + (o.thumbnail ? '<img class="thumb" src="' + esc(o.thumbnail.url) + '" alt="">' : '') + '</div>' : '';
     if (o.image) h += '<img class="img" src="' + esc(o.image.url) + '" alt="">';
-    if (o.footer || o.timestamp) h += '<div class="foot">' + (o.footer && o.footer.icon_url ? '<img src="' + esc(o.footer.icon_url) + '" alt="">' : '') + (o.footer ? esc(o.footer.text) : '') + (o.footer && o.timestamp ? ' • ' : '') + (o.timestamp ? 'Today at ' + now : '') + '</div>';
+    if (o.footer || o.timestamp) h += '<div class="foot">' + (o.footer && o.footer.icon_url ? '<img src="' + esc(o.footer.icon_url) + '" alt="">' : '') + (o.footer ? esc(o.footer.text) : '') + (o.footer && o.timestamp ? ' • ' : '') + (o.timestamp ? new Date(o.timestamp).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }) : '') + '</div>';
     return h + '</div></div>';
   }
-  function containerHtml(c) {
-    let h = '<div class="ve vc"><div class="in" style="border-left-color:' + (c.accent_color !== undefined ? '#' + c.accent_color.toString(16).padStart(6, '0') : 'rgba(255,255,255,.15)') + '">';
-    c.components.forEach(x => {
-      if (x.type === 12) h += '<div class="gal g' + Math.min(x.items.length, 5) + '">' + x.items.map(i => '<img src="' + esc(i.media.url) + '" alt="">').join('') + '</div>';
-      if (x.type === 9) h += '<div class="sect"><div class="txt md">' + md(x.components.map(t => t.content).join('\n'), { links: true }) + '</div><img class="thumb" src="' + esc(x.accessory.media.url) + '" alt=""></div>';
-      if (x.type === 10) h += '<div class="txt md">' + md(x.content, { links: true }) + '</div>';
-      if (x.type === 14) h += '<div class="sep' + (x.spacing === 2 ? ' lg' : '') + '"></div>';
-      if (x.type === 1) h += btnsHtml(x.components);
-    });
-    return h + '</div></div>';
+  const colorHex = n => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
+  function compHtml(x) {
+    if (x.type === 12) return '<div class="gal g' + Math.min(x.items.length, 5) + '">' + x.items.map(i => '<img src="' + esc(i.media.url) + '" alt="">').join('') + '</div>';
+    if (x.type === 9) {
+      const a = x.accessory;
+      const acc = a.type === 11 ? '<img class="thumb" src="' + esc(a.media.url) + '" alt="">' : btnsHtml([a]);
+      return '<div class="sect"><div class="txt md">' + md(x.components.map(t => t.content).join('\n'), { links: true }) + '</div>' + acc + '</div>';
+    }
+    if (x.type === 10) return '<div class="txt md">' + md(x.content, { links: true }) + '</div>';
+    if (x.type === 14) return '<div class="sep' + (x.spacing === 2 ? ' lg' : '') + '"></div>';
+    if (x.type === 1) return btnsHtml(x.components);
+    if (x.type === 17) return '<div class="ve vc"><div class="in" style="border-left-color:' + (x.accent_color !== undefined ? colorHex(x.accent_color) : 'rgba(255,255,255,.15)') + '">' + x.components.map(compHtml).join('') + '</div></div>';
+    return '';
   }
   function renderPreview() {
     const now = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     let out = '';
     state.messages.forEach((m, i) => {
-      const p = payloadOf(m);
-      const name = p.username || 'Webhook';
-      if (i && !m.head) {
-        let h = '<div class="vm cont"><div class="av-gap"></div><div class="body">';
-        if (p.content) h += '<div class="content md">' + md(p.content, { links: true }) + '</div>';
-        const blocks = (p.embeds || []).map(o => embedHtml(o, now));
-        (p.components || []).forEach(c => blocks.push(c.type === 17 ? containerHtml(c) : btnsHtml(c.components)));
-        if (blocks.length) h += '<div class="stack">' + blocks.join('') + '</div>';
-        if (!hasBody(p)) h += '<div class="content empty">Empty message. Veiled will not send it.</div>';
-        out += h + '</div></div>';
-        return;
-      }
-      let h = '<div class="vm">' + (p.avatar_url ? '<img class="av" src="' + esc(p.avatar_url) + '" alt="">' : '<div class="av">' + esc([...name][0].toUpperCase()) + '</div>') +
+      const p = payloadOf(m), name = p.username || 'Webhook';
+      let h = i && !m.head ? '<div class="vm cont"><div class="av-gap"></div><div class="body">' :
+        '<div class="vm">' + (p.avatar_url ? '<img class="av" src="' + esc(p.avatar_url) + '" alt="">' : '<div class="av">' + esc([...name][0].toUpperCase()) + '</div>') +
         '<div class="body"><div class="hd"><span class="name">' + esc(name) + '</span><span class="tag">Bot</span><span class="time">Today at ' + now + '</span></div>';
       if (p.content) h += '<div class="content md">' + md(p.content, { links: true }) + '</div>';
-      const blocks = (p.embeds || []).map(o => embedHtml(o, now));
-      (p.components || []).forEach(c => blocks.push(c.type === 17 ? containerHtml(c) : btnsHtml(c.components)));
+      const blocks = (p.embeds || []).map(o => embedHtml(o, now)).concat((p.components || []).map(compHtml));
       if (blocks.length) h += '<div class="stack">' + blocks.join('') + '</div>';
       if (!hasBody(p)) h += '<div class="content empty">Empty message. Veiled will not send it.</div>';
       out += h + '</div></div>';
     });
-    $('preview').innerHTML = out;
+    $('preview').innerHTML = out || '<div class="empty">Pick a message type on the left to start.</div>';
     $('json').textContent = exportJson();
-    document.querySelectorAll('[data-count]').forEach(el => { const v = get(el.dataset.count); el.textContent = v.length + '/' + LIM.content; el.style.color = v.length > LIM.content ? 'var(--danger)' : ''; });
+    document.querySelectorAll('[data-count]').forEach(el => { const v = get(el.dataset.count); const mx = +el.dataset.max; el.textContent = v.length + '/' + mx; el.style.color = v.length > mx ? 'var(--danger)' : ''; });
   }
   $('preview').addEventListener('click', e => { if (e.target.classList.contains('spoiler')) e.target.classList.toggle('show'); });
 
   // ---------- editor ----------
-  const field = (label, p, ph = '') => '<div><label>' + label + '</label><input type="text" data-p="' + p + '" value="' + esc(get(p) || '') + '" placeholder="' + esc(ph) + '" autocomplete="off"></div>';
-  const area = (label, p, max, extra = '') => '<label>' + label + (max ? ' <span style="float:right" data-count="' + p + '"></span>' : '') + '</label><textarea data-p="' + p + '"' + extra + '>' + esc(get(p) || '') + '</textarea>';
-  const btn = (act, p, label, text, dis, cls = '') => '<button class="icon ' + cls + '" title="' + label + '" aria-label="' + label + '" data-act="' + act + '" data-p="' + p + '"' + (dis ? ' disabled' : '') + '>' + text + '</button>';
+  let picking = false;
+  const count = (p, max) => max ? ' <span class="cnt" data-count="' + p + '" data-max="' + max + '"></span>' : '';
+  const field = (label, p, ph = '', max = 0, type = 'text') => '<div><label>' + label + count(p, max) + '</label><input type="' + type + '" data-p="' + p + '" value="' + esc(get(p) || '') + '" placeholder="' + esc(ph) + '" autocomplete="off"></div>';
+  const area = (label, p, max, extra = '') => '<label>' + label + count(p, max) + '</label><textarea data-p="' + p + '"' + extra + '>' + esc(get(p) || '') + '</textarea>';
+  // Icon shapes follow coolicons (CC BY 4.0), the set Discohook uses.
+  const SVG = d => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const IC = {
+    up:'M5 15l7-7 7 7', down:'M19 9l-7 7-7-7', right:'M9 5l7 7-7 7',
+    copy:'M9 9V6.2c0-1.1 0-1.7.2-2.1.2-.4.5-.7.9-.9.4-.2 1-.2 2.1-.2h5.6c1.1 0 1.7 0 2.1.2.4.2.7.5.9.9.2.4.2 1 .2 2.1v5.6c0 1.1 0 1.7-.2 2.1-.2.4-.5.7-.9.9-.4.2-1 .2-2.1.2H15M3 12.2v5.6c0 1.1 0 1.7.2 2.1.2.4.5.7.9.9.4.2 1 .2 2.1.2h5.6c1.1 0 1.7 0 2.1-.2.4-.2.7-.5.9-.9.2-.4.2-1 .2-2.1v-5.6c0-1.1 0-1.7-.2-2.1-.2-.4-.5-.7-.9-.9C13.5 9 12.9 9 11.8 9H6.2c-1.1 0-1.7 0-2.1.2-.4.2-.7.5-.9.9-.2.4-.2 1-.2 2.1z',
+    trash:'M4 6h16M16 6l-.3-.8c-.3-.8-.4-1.2-.6-1.5a2 2 0 00-.8-.6C13.900 3 13.500 3 12.700 3h-1.400c-.8 0-1.200 0-1.600.1a2 2 0 00-.8.6c-.2.300-.4.700-.6 1.500L8 6m10 0v10.2c0 1.700 0 2.500-.3 3.200a3 3 0 01-1.300 1.300c-.6.300-1.500.3-3.200.3h-2.400c-1.700 0-2.500 0-3.200-.3a3 3 0 01-1.300-1.300C6 18.7 6 17.9 6 16.2V6m8 4v7m-4-7v7',
+    grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+    link:'M10 5H8.200c-1.100 0-1.700 0-2.100.2-.4.2-.7.5-.9.900C5 6.500 5 7.100 5 8.200v7.600c0 1.100 0 1.700.2 2.100.2.400.5.700.9.900.4.200 1 .2 2.100.2h7.600c1.100 0 1.700 0 2.100-.2.4-.2.700-.5.900-.9.2-.4.2-1 .2-2.100V14m1-5V4m0 0h-5m5 0l-7 7',
+    text:'M6 6V5h12v1M12 5v14m-2 0h4', image:'M4 16l4-4 4 4 4-5 4 5M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zm4 5h.01',
+    sep:'M4 12h16', rows:'M4 8h16M4 16h16', plus:'M12 5v14M5 12h14', box:'M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zm3 0v16',
+    braces:'M8 4H7a2 2 0 00-2 2v4l-2 2 2 2v4a2 2 0 002 2h1m8-16h1a2 2 0 012 2v4l2 2-2 2v4a2 2 0 01-2 2h-1', pencil:'M14 6l4 4M4 20v-4L16 4l4 4L8 20z', code:'M8 7l-5 5 5 5m8-10l5 5-5 5'
+  };
+  const GLYPH = { '↑': SVG(IC.up), '↓': SVG(IC.down), '▾': SVG(IC.down), '▸': SVG(IC.right), '⧉': SVG(IC.copy), '✕': SVG(IC.trash) };
+  const grip = p => '<span class="grip" draggable="true" data-drag="' + p + '" aria-hidden="true">' + SVG(IC.grip) + '</span>';
+  const fold = (p, open, title, inner, cls = 'prof') => '<details class="' + cls + '" data-p="' + p + '"' + (open ? ' open' : '') + '><summary>' + SVG(IC.right) + title + '</summary>' + inner + '</details>';
+  // A link button shows as one collapsed row; an empty one starts open.
+  const linkRow = (p, b, tools) => '<details class="lb" data-drop="' + p + '" data-p="' + p + '.open"' + ((b.open ?? !(b.label || b.url)) ? ' open' : '') + '><summary>' + (tools ? grip(p) : '') + '<span class="lbi">' + SVG(IC.link) + '</span><span class="lbt">' + esc(b.label || 'Link Button') + '</span>' + tools + '</summary>' +
+    '<div class="row">' + field('Label', p + '.label', 'Open site') + field('URL', p + '.url', 'https://…') + '</div></details>';
+  const btn = (act, p, label, text, dis, cls = '') => '<button class="icon ' + cls + '" title="' + label + '" aria-label="' + label + '" data-act="' + act + '" data-p="' + p + '"' + (dis ? ' disabled' : '') + '>' + (GLYPH[text] || text) + '</button>';
   const moveBtns = (p, i, n) => btn('up', p, 'Move up', '↑', i === 0) + btn('down', p, 'Move down', '↓', i === n - 1);
-  const colorPick = (p, label = 'Color') => { const c = get(p); return '<div class="none-flex"><label>' + label + '</label><div class="row auto" style="gap:6px"><input type="color" data-p="' + p + '" value="' + (c || '#ffffff') + '" class="' + (c ? '' : 'none') + '" title="' + (c ? c : 'No color') + '">' + btn('nocolor', p, 'Remove color', 'None', !c) + '</div></div>'; };
-  const embedCount = m => m.embeds.length;
-  const PARTS = { author:'Author', image:'Image', thumbnail:'Thumbnail', footer:'Footer', timestamp:'Timestamp', fields:'Fields' };
-  const hasPart = (e, k) => e.acc.includes(k) || !!({ author: e.authorName || e.authorIcon, image: e.image, thumbnail: e.thumbnail, footer: e.footerText || e.footerIcon, timestamp: e.timestamp, fields: e.fields.length })[k];
-  const short = s => { s = (s || '').trim().replace(/\s+/g, ' '); return s ? ' - ' + (s.length > 40 ? s.slice(0, 40) + '…' : s) : ''; };
-  const partBox = (ep, k, inner) => '<div class="part"><div class="head"><label>' + PARTS[k] + '</label>' + btn('del-part', ep, 'Remove ' + PARTS[k], '✕', false, 'del').replace('data-p=', 'data-part="' + k + '" data-p=') + '</div>' + inner + '</div>';
+  const colorPick = (p, label = 'Sidebar Color') => { const c = get(p) || ''; return '<label>' + label + '</label><div class="color"><input type="text" data-hex="' + p + '" value="' + esc(c) + '" placeholder="#000000" aria-label="' + label + ' hex value" autocomplete="off"><input type="color" data-p="' + p + '" value="' + (c || '#000000') + '" aria-label="' + label + '"></div>'; };
+  const short = s => { s = (s || '').trim().replace(/\s+/g, ' '); return s ? ' - ' + esc(s.length > 40 ? s.slice(0, 40) + '…' : s) : ''; };
+  // Dropdown menu in the Discohook style. Each entry is [key, text, disabled].
+  const ICONS = { text:IC.text, gallery:IC.image, sep:IC.sep, row:IC.rows, box:IC.box, embed:IC.plus, mrow:IC.rows, link:IC.link, thumb:IC.image };
+  const menu = (label, p, opts, act = 'add') => '<div class="dd"><button class="blue" data-menu>' + label + SVG(IC.down) + '</button><div class="menu" hidden>' +
+    opts.map(([k, text, off]) => '<button data-act="' + act + '" data-p="' + p + '" data-k="' + k + '"' + (off ? ' disabled' : '') + '>' + (ICONS[k] ? SVG(ICONS[k]) : '') + text + '</button>').join('') + '</div></div>';
+  const head = (p, title, x, mv) => '<div class="head">' + grip(p) + btn('toggle', p, x.collapsed ? 'Expand' : 'Collapse', x.collapsed ? '▸' : '▾') + '<span class="t">' + title + '</span>' + mv + '</div>';
 
   function buttonsEditor(p) {
-    const bs = get(p);
-    return bs.map((b, j) => '<div class="row" style="margin-top:6px">' + field('Label', p + '.' + j + '.label', 'Open site') + field('URL', p + '.' + j + '.url', 'https://…') +
-      '<div class="none-flex" style="padding-bottom:2px">' + btn('del', p + '.' + j, 'Remove button', '✕', false, 'del') + '</div></div>').join('') +
-      '<div style="margin-top:8px"><button class="icon" data-act="add-button" data-p="' + p + '"' + (bs.length >= LIM.buttons ? ' disabled' : '') + '>+ Link button</button></div>';
+    const bs = get(p), full = bs.length >= LIM.buttons;
+    return bs.map((b, j) => { const bp = p + '.' + j; return linkRow(bp, b, moveBtns(bp, j, bs.length) + btn('dup', bp, 'Duplicate button', '⧉', full) + btn('del', bp, 'Remove button', '✕', false, 'del')); }).join('') +
+      '<div class="addbar">' + menu('Add Component', p, [['link', 'Link Button', full]], 'add-button') + '</div>';
   }
 
   function embedEditor(mp, e, i, n, m) {
     const p = mp + '.embeds.' + i;
-    let h = '<div class="card" style="border-left-color:' + (e.color || 'var(--line)') + '"><div class="head">' +
-      btn('toggle', p, e.collapsed ? 'Expand' : 'Collapse', e.collapsed ? '▸' : '▾') +
-      '<span class="t">Embed ' + (i + 1) + short(e.title || e.description) + '</span>' + moveBtns(p, i, n) +
-      btn('dup', p, 'Duplicate embed', '⧉', embedCount(m) >= LIM.embeds) + btn('copy-embed', p, 'Copy embed', 'Copy') + btn('del', p, 'Remove embed', '✕', false, 'del') + '</div>';
+    let h = '<div class="card box" data-drop="' + p + '" style="border-left-color:' + (e.color || 'var(--line)') + '">' +
+      head(p, 'Embed ' + (i + 1) + short(e.title || e.description), e, moveBtns(p, i, n) + btn('copy-embed', p, 'Copy embed for another message', 'Copy') + btn('dup', p, 'Duplicate embed', '⧉', m.embeds.length >= LIM.embeds) + btn('del', p, 'Remove embed', '✕', false, 'del'));
     if (e.collapsed) return h + '</div>';
-    h += '<div class="row">' + field('Title', p + '.title') + field('Title URL', p + '.url', 'https://…') + colorPick(p + '.color') + '</div>' +
-      area('Description', p + '.description', 0, ' maxlength="4096"');
-    if (hasPart(e, 'author')) h += partBox(p, 'author', '<div class="row">' + field('Name', p + '.authorName') + field('Icon URL', p + '.authorIcon', 'https://…') + '</div>');
-    if (hasPart(e, 'image')) h += partBox(p, 'image', field('Image URL', p + '.image', 'https://…'));
-    if (hasPart(e, 'thumbnail')) h += partBox(p, 'thumbnail', field('Thumbnail URL', p + '.thumbnail', 'https://…'));
-    if (hasPart(e, 'footer')) h += partBox(p, 'footer', '<div class="row">' + field('Text', p + '.footerText') + field('Icon URL', p + '.footerIcon', 'https://…') + '</div>');
-    if (hasPart(e, 'timestamp')) h += partBox(p, 'timestamp', '<label class="check"><input type="checkbox" data-p="' + p + '.timestamp"' + (e.timestamp ? ' checked' : '') + '> Show the send time in the footer</label>');
-    if (hasPart(e, 'fields')) h += partBox(p, 'fields', e.fields.map((f, j) => { const fp = p + '.fields.' + j; return '<div class="card" style="margin:8px 0 0"><div class="head"><span class="t">Field ' + (j + 1) + short(f.name) + '</span>' + moveBtns(fp, j, e.fields.length) + btn('del', fp, 'Remove field', '✕', false, 'del') + '</div>' +
-        '<div class="row">' + field('Name', fp + '.name') + '<label class="check none-flex" style="margin-bottom:10px"><input type="checkbox" data-p="' + fp + '.inline"' + (f.inline ? ' checked' : '') + '> Inline</label></div>' +
-        area('Value', fp + '.value', 0, ' style="min-height:50px"') + '</div>'; }).join('') +
-      '<div style="margin-top:8px"><button class="icon" data-act="add-field" data-p="' + p + '"' + (e.fields.length >= LIM.fields ? ' disabled' : '') + '>+ Field</button></div>');
-    const missing = Object.keys(PARTS).filter(k => !hasPart(e, k));
-    if (missing.length) h += '<div class="addbar"><select data-addpart="' + p + '"><option value="">Add to embed…</option>' + missing.map(k => '<option value="' + k + '">' + PARTS[k] + '</option>').join('') + '</select></div>';
+    const sect = (key, title, inner) => fold(p + '.' + key, e[key] ?? true, title, inner, 'prof sub');
+    const withUrl = (label, textKey, urlKey, max) => '<div class="row urlrow">' + field(label, p + '.' + textKey, '', max) +
+      (e[urlKey] || e[urlKey + 'On'] ? '' : '<div class="none-flex"><button class="blue" data-act="set" data-p="' + p + '.' + urlKey + 'On" data-v="1">Add URL</button></div>') + '</div>' +
+      (e[urlKey] || e[urlKey + 'On'] ? field((label === 'Name' ? 'Author' : label) + ' URL', p + '.' + urlKey, 'https://…') : '');
+    h += sect('sAuthor', 'Author', withUrl('Name', 'authorName', 'authorUrl', 256) + field('Icon URL', p + '.authorIcon', 'https://…'));
+    h += sect('sBody', 'Body', withUrl('Title', 'title', 'url', 256) + colorPick(p + '.color') + area('Description', p + '.description', 4096, ' maxlength="4096" style="min-height:110px"'));
+    h += sect('sFields', 'Fields', e.fields.map((f, j) => { const fp = p + '.fields.' + j;
+      return fold(fp + '.open', f.open ?? true, 'Field ' + (j + 1) + short(f.name) + '<span class="tools">' + moveBtns(fp, j, e.fields.length) + btn('dup', fp, 'Duplicate field', '⧉', e.fields.length >= LIM.fields) + btn('del', fp, 'Remove field', '✕', false, 'del') + '</span>',
+        field('Name', fp + '.name', '', 256) + area('Value', fp + '.value', 1024, ' style="min-height:60px"') + '<label class="check"><input type="checkbox" data-p="' + fp + '.inline"' + (f.inline ? ' checked' : '') + '> Inline</label>', 'prof sub field'); }).join('') +
+      '<div class="addbar"><button class="blue" data-act="add-field" data-p="' + p + '"' + (e.fields.length >= LIM.fields ? ' disabled' : '') + '>Add Field</button></div>');
+    h += sect('sImages', 'Images', field('Large Image URL', p + '.image', 'https://…') + field('Thumbnail URL', p + '.thumbnail', 'https://…'));
+    h += sect('sFooter', 'Footer', field('Text', p + '.footerText', '', 2048) + field('Icon URL', p + '.footerIcon', 'https://…') +
+      '<div class="row">' + field('Date', p + '.date', '', 0, 'date') + field('Time', p + '.time', '', 0, 'time') + '</div>');
     return h + '</div>';
   }
 
-  function containerEditor(mp, c) {
-    const p = mp + '.container';
-    let h = '<div class="card" style="border-left-color:' + (c.color || 'var(--line)') + '"><div class="head">' +
-      btn('toggle', p, c.collapsed ? 'Expand' : 'Collapse', c.collapsed ? '▸' : '▾') + '<span class="t">Container</span>' +
-      btn('del-container', mp, 'Remove container', '✕', false, 'del') + '</div>';
-    if (c.collapsed) return h + '</div>';
-    h += '<div class="row">' + colorPick(p + '.color', 'Side color') + '<div></div></div>';
-    h += c.items.map((it, j) => {
-      const ip = p + '.items.' + j;
-      const name = it.type === 'text' ? 'Text' + short(it.content) : it.type === 'sep' ? 'Separator' + (it.hidden ? ' (invisible)' : '') : 'Link buttons';
-      let b = '<div class="card" style="margin:10px 0 0"><div class="head"><span class="t">' + esc(name) + '</span>' + moveBtns(ip, j, c.items.length) + btn('dup', ip, 'Duplicate', '⧉', c.items.length >= LIM.items) + btn('del', ip, 'Remove', '✕', false, 'del') + '</div>';
-      if (it.type === 'text') b += area('Text', ip + '.content', 0, ' maxlength="4000" style="min-height:60px"') + field('Thumbnail URL (optional)', ip + '.thumb', 'https://…');
-      if (it.type === 'sep') b += '<label>Line</label><select data-p="' + ip + '.hidden" data-num="1"><option value="0"' + (!it.hidden ? ' selected' : '') + '>Visible</option><option value="1"' + (it.hidden ? ' selected' : '') + '>Invisible</option></select>';
-      if (it.type === 'sep') b += '<label>Spacing</label><select data-p="' + ip + '.spacing" data-num="1"><option value="1"' + (it.spacing !== 2 ? ' selected' : '') + '>Small</option><option value="2"' + (it.spacing === 2 ? ' selected' : '') + '>Large</option></select>';
-      if (it.type === 'buttons') b += buttonsEditor(ip + '.buttons');
-      return b + '</div>';
-    }).join('');
-    h += '<div class="addbar"><select data-additem="' + p + '"' + (c.items.length >= LIM.items ? ' disabled' : '') + '><option value="">Add to container…</option><option value="text">Text</option><option value="sep">Separator</option><option value="buttons">Link buttons</option></select></div>';
-    h += '<div class="hint">Containers hold text, separators and link buttons. Images you add to this message show at the top of the container. Veiled.js sends containers from bots; check that your webhook accepts them with one test send.</div>';
+  // Components. A message holds a list of these; a container holds a list of them too.
+  const NAMES = { text:'Text', gallery:'Gallery', sep:'Separator', row:'Row', box:'Container' };
+  const INNER = [['text', 'Content'], ['gallery', 'Media Gallery'], ['sep', 'Separator'], ['row', 'Row']];
+  const OUTER = [['text', 'Content'], ['box', 'Container'], ['gallery', 'Media Gallery'], ['sep', 'Separator'], ['row', 'Row']];
+  function itemEditor(lp, list, j) {
+    const x = list[j], p = lp + '.' + j;
+    const kind = y => y.t === 'text' && y.acc ? 'Section' : NAMES[y.t];
+    const num = list.slice(0, j + 1).filter(y => kind(y) === kind(x)).length;
+    const peek = x.t === 'text' ? x.content : x.t === 'gallery' ? (x.urls[0] || '').replace(/^https?:\/\//, '') : x.t === 'box' ? (x.items.find(y => y.t === 'text') || {}).content : '';
+    let h = '<div data-drop="' + p + '" class="card' + (x.t === 'box' ? ' box" style="border-left-color:' + (x.color || 'var(--line)') : '') + '">' +
+      head(p, kind(x) + ' ' + num + short(peek), x, moveBtns(p, j, list.length) + btn('dup', p, 'Duplicate', '⧉', list.length >= LIM.items) + btn('del', p, 'Remove', '✕', false, 'del'));
+    if (x.collapsed) return h + '</div>';
+    if (x.t === 'text') {
+      h += area('Content', p + '.content', LIM.text, ' maxlength="' + LIM.text + '" style="min-height:70px"');
+      const a = x.acc;
+      h += '<div class="acch"><label>Accessory' + (a ? ' – ' + (a.k === 'link' ? 'Link Button' : 'Thumbnail') : '') + '</label>' + (a ? btn('del-acc', p, 'Remove accessory', '✕', false, 'del') : '') + '</div>';
+      h += !a ? menu('Add Accessory', p, [['link', 'Link Button'], ['thumb', 'Thumbnail']], 'add-acc') :
+        a.k === 'link' ? linkRow(p + '.acc', a, '') : field('Thumbnail URL', p + '.acc.url', 'https://…');
+    }
+    if (x.t === 'gallery') {
+      h += x.urls.map((u, k) => '<div class="row" style="margin-top:6px"><div><input type="text" data-p="' + p + '.urls.' + k + '" value="' + esc(u) + '" placeholder="https://…image.png" autocomplete="off" aria-label="Media ' + (k + 1) + ' URL"></div><div class="none-flex">' + moveBtns(p + '.urls.' + k, k, x.urls.length) + ' ' + btn('del', p + '.urls.' + k, 'Remove media', '✕', false, 'del') + '</div></div>').join('') +
+        '<div style="margin-top:8px"><button class="blue sm" data-act="add-media" data-p="' + p + '"' + (x.urls.length >= LIM.images ? ' disabled' : '') + '>+ Add Media</button></div>' +
+        '<div class="hint">Media in one gallery is shown together. Media needs a public link; Veiled webhooks cannot upload files.</div>';
+    }
+    if (x.t === 'sep') {
+      h += '<label>Size</label><div class="seg">' + [1, 2].map(v => '<button data-act="set" data-p="' + p + '.spacing" data-v="' + v + '" class="' + ((x.spacing === 2 ? 2 : 1) === v ? 'on' : '') + '">' + (v === 1 ? 'Small' : 'Large') + '</button>').join('') + '</div>' +
+        '<label class="check"><input type="checkbox" data-p="' + p + '.line"' + (x.line ? ' checked' : '') + '> Divider line</label>';
+    }
+    if (x.t === 'row') h += buttonsEditor(p + '.buttons');
+    if (x.t === 'box') {
+      h += colorPick(p + '.color') + x.items.map((_, k) => itemEditor(p + '.items', x.items, k)).join('') +
+        '<div class="addbar">' + menu('Add', p + '.items', INNER.map(o => o.concat(x.items.length >= LIM.items))) + '</div>';
+    }
     return h + '</div>';
   }
+
+  const picker = () => '<div class="pick">' + [
+    ['std', 'Standard Message', 'Can display text, then embeds. If you are not sure, choose this.'],
+    ['comp', 'Components-based Message', 'Can display text, media, buttons and containers (similar to embeds) in any order. It has no inline embed fields.'],
+  ].map(([k, t, d]) => '<button data-act="new" data-k="' + k + '"' + (state.messages.length >= LIM.messages ? ' disabled' : '') + '><b>' + t + '</b><span>' + d + '</span></button>').join('') + '</div>';
 
   function messageEditor(m, i) {
     const p = String(i), n = state.messages.length;
-    let h = '<div class="card msgcard"><div class="head">' + btn('toggle', p, m.collapsed ? 'Expand' : 'Collapse', m.collapsed ? '▸' : '▾') +
-      '<span class="t">Message ' + (i + 1) + short(m.content || (m.embeds[0] && m.embeds[0].title)) + '</span>' + (n > 1 ? moveBtns(p, i, n) : '') +
-      btn('dup', p, 'Duplicate message', '⧉', n >= LIM.messages) + btn('del', p, 'Remove message', '✕', n === 1, 'del') + '</div>';
+    let h = '<div class="card msgcard" data-drop="' + p + '">' + head(p, 'Message ' + (i + 1) + short(m.type === 'comp' ? (flat(m.items).find(x => x.t === 'text') || {}).content : m.content), m,
+      (n > 1 ? moveBtns(p, i, n) : '') + btn('dup', p, 'Duplicate message', '⧉', n >= LIM.messages) + btn('del', p, 'Remove message', '✕', false, 'del'));
     if (m.collapsed) return h + '</div>';
     if (i) h += '<label class="check" style="margin-bottom:10px"><input type="checkbox" data-act="head" data-p="' + p + '.head"' + (m.head ? ' checked' : '') + '> Show its own name and icon (off: it continues the first message)</label>';
-    h += (!i || m.head ? '<div class="row">' + field('Username', p + '.username', 'Veiled') + field('Avatar URL', p + '.avatar', 'https://…') + '</div>' : '') +
-      area('Content', p + '.content', LIM.content, ' placeholder="Supports **bold**, *italic*, __underline__, ~~strike~~, `code`, ||spoiler||, # headings, -# small text, > quotes and <t:…> times."');
-    h += m.embeds.map((e, j) => embedEditor(p, e, j, m.embeds.length, m)).join('');
-    if (m.gallery.length) {
-      const gp = p + '.gallery';
-      h += '<div class="card"><div class="head"><span class="t">Images (' + m.gallery.length + ')</span>' + btn('del-gallery', p, 'Remove all images', '✕', false, 'del') + '</div>' +
-        (m.container ? '' : '<div class="row">' + colorPick(p + '.galleryColor', 'Side color') + '<div></div></div>') +
-        m.gallery.map((u, j) => '<div class="row" style="margin-top:6px"><div><input type="text" data-p="' + gp + '.' + j + '" value="' + esc(u) + '" placeholder="https://…image.png" autocomplete="off" aria-label="Image ' + (j + 1) + ' URL"></div><div class="none-flex">' + moveBtns(gp + '.' + j, j, m.gallery.length) + ' ' + btn('del', gp + '.' + j, 'Remove image', '✕', false, 'del') + '</div></div>').join('') +
-        '<div style="margin-top:8px"><button class="icon" data-act="add-image" data-p="' + p + '"' + (m.gallery.length >= LIM.images ? ' disabled' : '') + '>+ Image</button></div>' +
-        '<div class="hint">' + (m.container ? 'These images go in the container and use its side color.' : 'All images are sent together in one box.') + ' Images need a public link; Veiled webhooks cannot upload files.</div></div>';
+    if (m.type === 'comp') {
+      h += fold(p + '.threadOpen', m.threadOpen, 'Thread', '<div class="hint">Veilhook does not send to threads yet.</div>');
+      if (!i || m.head) h += fold(p + '.profOpen', m.profOpen, 'Profile', '<div class="row">' + field('Username', p + '.username', 'Veiled') + field('Avatar URL', p + '.avatar', 'https://…') + '</div>');
+      h += fold(p + '.filesOpen', m.filesOpen, 'Attachments', '<div class="hint">Veiled webhooks cannot upload files. Use public media links.</div>');
+      h += '<div class="hint">Characters: ' + flat(m.items).reduce((n, x) => n + (x.t === 'text' ? x.content.length : 0), 0) + '/' + LIM.text + '</div>';
+      h += m.items.map((_, j) => itemEditor(p + '.items', m.items, j)).join('') +
+        '<div class="addbar">' + menu('Add', p + '.items', OUTER.map(o => o.concat(m.items.length >= LIM.items))) + '</div>';
+      return h + '</div>';
     }
-    if (m.container) h += containerEditor(p, m.container);
-    else h += m.rows.map((r, j) => { const rp = p + '.rows.' + j; return '<div class="card"><div class="head"><span class="t">Button row ' + (j + 1) + '</span>' + moveBtns(rp, j, m.rows.length) + btn('del', rp, 'Remove row', '✕', false, 'del') + '</div>' + buttonsEditor(rp + '.buttons') + '</div>'; }).join('');
-    const full = embedCount(m) >= LIM.embeds;
-    h += '<div class="addbar"><select data-add="' + p + '"><option value="">Add…</option>' +
-      '<option value="embed"' + (full ? ' disabled' : '') + '>Embed</option>' +
-      '<option value="image"' + (m.gallery.length >= LIM.images ? ' disabled' : '') + '>Images</option>' +
-      '<option value="container"' + (m.container ? ' disabled' : '') + '>Container (text, separators, buttons)</option>' +
-      '<option value="row"' + (m.container || m.rows.length >= LIM.rows ? ' disabled' : '') + '>Link button row</option></select>' +
-      '<button data-act="paste-embed" data-p="' + p + '"' + (full ? ' disabled' : '') + '>Paste embed</button></div>';
+    h += area('Content', p + '.content', LIM.content, ' placeholder="Supports **bold**, *italic*, __underline__, ~~strike~~, `code`, ||spoiler||, # headings, -# small text, > quotes and <t:…> times."');
+    h += fold(p + '.threadOpen', m.threadOpen, 'Thread', '<div class="hint">Veilhook does not send to threads yet.</div>');
+    if (!i || m.head) h += fold(p + '.profOpen', m.profOpen, 'Profile', '<div class="row">' + field('Username', p + '.username', 'Veiled') + field('Avatar URL', p + '.avatar', 'https://…') + '</div>');
+    h += fold(p + '.filesOpen', m.filesOpen, 'Attachments', '<div class="hint">Veiled webhooks cannot upload files. Use public media links.</div>');
+    h += m.embeds.map((e, j) => embedEditor(p, e, j, m.embeds.length, m)).join('');
+    h += m.rows.map((r, j) => { const rp = p + '.rows.' + j; return '<div class="card" data-drop="' + rp + '">' + head(rp, 'Row ' + (j + 1), r, moveBtns(rp, j, m.rows.length) + btn('dup', rp, 'Duplicate row', '⧉', m.rows.length >= LIM.rows) + btn('del', rp, 'Remove row', '✕', false, 'del')) + (r.collapsed ? '' : buttonsEditor(rp + '.buttons')) + '</div>'; }).join('');
+    h += '<div class="addbar">' + menu('Add', p, [['embed', 'Add Embed', m.embeds.length >= LIM.embeds], ['mrow', 'Add Components (link button row)', m.rows.length >= LIM.rows]]) +
+      '<button data-act="paste-embed" data-p="' + p + '"' + (m.embeds.length >= LIM.embeds ? ' disabled' : '') + '>Paste embed</button></div>';
     return h + '</div>';
   }
 
   function render() {
+    const pick = picking || !state.messages.length;
     $('messages').innerHTML = state.messages.map(messageEditor).join('');
-    $('addMessage').disabled = state.messages.length >= LIM.messages;
+    $('picker').innerHTML = pick ? picker() : '';
+    $('addMessage').hidden = pick;
     $('jsonSection').hidden = !state.showJson;
     $('jsonShow').hidden = state.showJson;
     renderPreview();
@@ -525,54 +639,46 @@
   // ---------- events ----------
   let lastText = null;
   document.addEventListener('focusin', e => { if (e.target.matches('textarea[data-p], input[type=text][data-p]')) lastText = e.target; });
+  document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.p) { set(e.target.dataset.p, e.target.open); save(); } }, true);
+  document.addEventListener('click', ev => {
+    const mb = ev.target.closest('[data-menu]');
+    document.querySelectorAll('.menu').forEach(m => { if (!mb || m !== mb.nextElementSibling) m.hidden = true; });
+    if (mb) mb.nextElementSibling.hidden = !mb.nextElementSibling.hidden;
+  });
   document.addEventListener('input', ev => {
     const t = ev.target;
     if (t.id === 'webhook') { state.webhook = t.value; save(); return; }
     if (t.id === 'tsDate' || t.id === 'tsFmt') return tsUpdate();
+    if (t.dataset.hex !== undefined) {
+      const v = t.value.trim().toLowerCase();
+      if (v && !/^#[0-9a-f]{6}$/.test(v)) return;
+      set(t.dataset.hex, v); t.nextElementSibling.value = v || '#000000'; t.closest('.card').style.borderLeftColor = v || 'var(--line)';
+      save(); return renderPreview();
+    }
     if (t.dataset.p === undefined || t.type === 'checkbox' || t.tagName === 'SELECT') return;
     set(t.dataset.p, t.value);
-    if (t.type === 'color') { t.classList.remove('none'); t.title = t.value; const card = t.closest('.card'); card.style.borderLeftColor = t.value; const nb = t.parentElement.querySelector('[data-act=nocolor]'); if (nb) nb.disabled = false; }
+    if (t.type === 'color') { t.previousElementSibling.value = t.value; t.closest('.card').style.borderLeftColor = t.value; }
     save(); renderPreview();
   });
   document.addEventListener('change', ev => {
     const t = ev.target;
-    if (t.type === 'checkbox' && t.dataset.p !== undefined) { set(t.dataset.p, t.checked); save(); t.dataset.act === 'head' ? render() : renderPreview(); return; }
-    if (t.tagName === 'SELECT' && t.dataset.p !== undefined) { set(t.dataset.p, t.dataset.num ? +t.value : t.value); save(); renderPreview(); return; }
-    if (t.dataset.add !== undefined && t.value) {
-      const m = get(t.dataset.add);
-      if (t.value === 'embed') m.embeds.push(blankEmbed());
-      if (t.value === 'image') m.gallery.push('');
-      if (t.value === 'container') m.container = { color:'', collapsed:false, items:[{ type:'text', content:'' }] };
-      if (t.value === 'row') m.rows.push({ buttons:[{ label:'', url:'' }] });
-      return commit();
-    }
-    if (t.dataset.addpart !== undefined && t.value) {
-      const e = get(t.dataset.addpart);
-      e.acc.push(t.value);
-      if (t.value === 'timestamp') e.timestamp = true;
-      if (t.value === 'fields' && !e.fields.length) e.fields.push({ name:'', value:'', inline:false });
-      return commit();
-    }
-    if (t.dataset.additem !== undefined && t.value) {
-      get(t.dataset.additem).items.push(t.value === 'text' ? { type:'text', content:'' } : t.value === 'sep' ? { type:'sep', spacing:1 } : { type:'buttons', buttons:[{ label:'', url:'' }] });
-      return commit();
-    }
+    if (t.type === 'checkbox' && t.dataset.p !== undefined) { set(t.dataset.p, t.checked); save(); t.dataset.act === 'head' ? render() : renderPreview(); }
   });
 
   let embedClip = null;
   const embedFromJson = o => Object.assign(blankEmbed(), {
     title:o.title||'', description:o.description||'', url:o.url||'',
     color: o.color === undefined || o.color === null ? '' : typeof o.color === 'string' ? (/^#[0-9a-f]{6}$/i.test(o.color) ? o.color.toLowerCase() : '') : '#' + (o.color >>> 0).toString(16).padStart(6, '0').slice(-6),
-    authorName:o.author?.name||'', authorIcon:o.author?.icon_url||'',
+    authorName:o.author?.name||'', authorUrl:o.author?.url||'', authorIcon:o.author?.icon_url||'',
     footerText:o.footer?.text||'', footerIcon:o.footer?.icon_url||'',
-    image:o.image?.url||'', thumbnail:o.thumbnail?.url||'', timestamp:!!o.timestamp,
+    image:o.image?.url||'', thumbnail:o.thumbnail?.url||'', ...(o.timestamp && stampParts(new Date(o.timestamp))),
     fields:(o.fields||[]).slice(0, LIM.fields).map(f => ({ name:f.name||'', value:f.value||'', inline:!!f.inline }))
   });
 
   document.addEventListener('click', async ev => {
     const b = ev.target.closest('button[data-act]');
-    if (!b) return;
-    const p = b.dataset.p, act = b.dataset.act;
+    if (!b || b.disabled) return;
+    const p = b.dataset.p, act = b.dataset.act, k = b.dataset.k;
     if (act === 'del' || act === 'up' || act === 'down' || act === 'dup') {
       const [list, i] = listOf(p);
       if (act === 'del') list.splice(i, 1);
@@ -581,22 +687,18 @@
       if (act === 'dup') list.splice(i + 1, 0, clone(list[i]));
     }
     if (act === 'toggle') { const o = get(p); o.collapsed = !o.collapsed; }
-    if (act === 'nocolor') set(p, '');
-    if (act === 'del-part') {
-      const e = get(p), k = b.dataset.part;
-      e.acc = e.acc.filter(x => x !== k);
-      if (k === 'author') e.authorName = e.authorIcon = '';
-      if (k === 'image') e.image = '';
-      if (k === 'thumbnail') e.thumbnail = '';
-      if (k === 'footer') e.footerText = e.footerIcon = '';
-      if (k === 'timestamp') e.timestamp = false;
-      if (k === 'fields') e.fields = [];
+    if (act === 'new') { state.messages.push(blankMsg(k)); picking = false; }
+    if (act === 'add') {
+      if (k === 'embed') get(p).embeds.push(blankEmbed());
+      else if (k === 'mrow') get(p).rows.push({ buttons:[{ label:'', url:'' }] });
+      else get(p).push(blankItem[k]());
     }
+    if (act === 'add-acc') get(p).acc = k === 'thumb' ? { k:'thumb', url:'' } : { k:'link', label:'', url:'' };
+    if (act === 'del-acc') get(p).acc = null;
+    if (act === 'add-media') get(p).urls.push('');
+    if (act === 'set') set(p, +b.dataset.v);
     if (act === 'add-field') get(p).fields.push({ name:'', value:'', inline:false });
     if (act === 'add-button') get(p).push({ label:'', url:'' });
-    if (act === 'add-image') get(p).gallery.push('');
-    if (act === 'del-gallery') get(p).gallery = [];
-    if (act === 'del-container') get(p).container = null;
     if (act === 'copy-embed') {
       embedClip = clone(get(p));
       try { await navigator.clipboard.writeText(JSON.stringify(embedJson(embedClip), null, 2)); } catch {}
@@ -614,10 +716,26 @@
     commit();
   });
 
-  $('addMessage').onclick = () => { state.messages.push(blankMsg()); commit(); };
+  let dragged = null;
+  const listPath = p => p.slice(0, p.lastIndexOf('.') + 1);
+  const dropTarget = ev => { for (let d = ev.target.closest?.('[data-drop]'); d; d = d.parentElement.closest('[data-drop]')) if (dragged !== null && listPath(d.dataset.drop) === listPath(dragged)) return d; };
+  document.addEventListener('dragstart', ev => { const g = ev.target.closest?.('[data-drag]'); if (!g) return; dragged = g.dataset.drag; ev.dataTransfer.setData('text/plain', ''); ev.dataTransfer.setDragImage(g.closest('[data-drop]'), 10, 10); });
+  document.addEventListener('dragover', ev => { if (dropTarget(ev)) ev.preventDefault(); });
+  document.addEventListener('dragend', () => { dragged = null; });
+  document.addEventListener('drop', ev => {
+    const d = dropTarget(ev); if (!d) return;
+    ev.preventDefault();
+    const [list, from] = listOf(dragged), to = +d.dataset.drop.split('.').pop();
+    list.splice(to, 0, list.splice(from, 1)[0]);
+    dragged = null; commit();
+  });
+  // Clicks on a handle or a header button must not open or close the row around them.
+  document.addEventListener('click', ev => { if (ev.target.closest('summary .grip, summary button')) ev.preventDefault(); });
+
+  $('addMessage').onclick = () => { picking = true; render(); };
   $('clear').onclick = () => {
     if (!confirm('Clear everything, including the webhook URL?')) return;
-    state = { webhook:'', showJson:state.showJson, messages:[blankMsg()] };
+    state = { webhook:'', showJson:state.showJson, messages:[] };
     $('webhook').value = ''; commit(); setStatus('');
   };
 
@@ -640,15 +758,18 @@
 
   // ---------- send / json ----------
   function setStatus(msg, cls) { const s = $('status'); s.textContent = msg; s.className = cls || ''; }
+  const flat = items => items.flatMap(x => x.t === 'box' ? flat(x.items) : [x]);
   function problems() {
     const out = [];
     state.messages.forEach((m, i) => {
       const n = 'Message ' + (i + 1) + ': ';
-      if (m.content.length > LIM.content) out.push(n + 'content is over ' + LIM.content + ' characters.');
+      const xs = m.type === 'comp' ? flat(m.items) : [];
+      if (m.type !== 'comp' && m.content.length > LIM.content) out.push(n + 'content is over ' + LIM.content + ' characters.');
       if (m.avatar.trim() && !isUrl(m.avatar)) out.push(n + 'avatar URL is not a valid link.');
-      const bs = (m.container ? m.container.items.filter(x => x.type === 'buttons').flatMap(x => x.buttons) : m.rows.flatMap(r => r.buttons));
+      const bs = m.type === 'comp' ? xs.filter(x => x.t === 'row').flatMap(x => x.buttons) : m.rows.flatMap(r => r.buttons);
       if (bs.some(b => (b.label || b.url) && !(b.label && isUrl(b.url)))) out.push(n + 'each link button needs a label and a valid URL.');
-      if (m.gallery.some(u => u.trim() && !isUrl(u))) out.push(n + 'an image link is not valid.');
+      if (xs.some(x => x.t === 'text' && x.acc && (x.acc.k === 'link' ? !(x.acc.label && isUrl(x.acc.url)) : x.acc.url.trim() && !isUrl(x.acc.url)))) out.push(n + 'an accessory needs valid values.');
+      if (xs.filter(x => x.t === 'gallery').some(x => x.urls.some(u => u.trim() && !isUrl(u)))) out.push(n + 'a media link is not valid.');
     });
     return out;
   }
@@ -684,28 +805,28 @@
     } catch { return 'Could not reach the Veilhook server.'; }
   }
 
+  const impComp = c => {
+    if (c.type === 17) return { t:'box', color: c.accent_color === undefined || c.accent_color === null ? '' : colorHex(c.accent_color), collapsed:false, items:(c.components || []).map(impComp).filter(Boolean) };
+    if (c.type === 9) { const a = c.accessory || {}; return { t:'text', content:(c.components || []).map(t => t.content).join('\n'), acc: a.type === 11 ? { k:'thumb', url:(a.media && a.media.url) || '' } : a.type === 2 && a.url ? { k:'link', label:a.label || '', url:a.url } : null }; }
+    if (c.type === 10) return /^​(\n​)?$/.test(c.content) ? { t:'sep', line:false, spacing:c.content.length > 1 ? 2 : 1 } : { t:'text', content:c.content || '', acc:null };
+    if (c.type === 12) return { t:'gallery', urls:(c.items || []).map(i => i.media && i.media.url).filter(Boolean) };
+    if (c.type === 14) return { t:'sep', line:c.divider !== false, spacing:c.spacing === 2 ? 2 : 1 };
+    if (c.type === 1) return { t:'row', buttons:(c.components || []).filter(b => b.type === 2 && b.url).map(b => ({ label:b.label || '', url:b.url })) };
+    return null;
+  };
   function importJson(raw) {
     const j = JSON.parse(raw);
     const arr = Array.isArray(j) ? j : Array.isArray(j.messages) ? j.messages : [j];
     if (!arr.length || arr.some(o => !o || typeof o !== 'object')) throw new Error('bad');
     state.messages = arr.slice(0, LIM.messages).map((o, i) => {
-      const m = Object.assign(blankMsg(), { content:o.content||'', username:o.username||'', avatar:o.avatar_url||'', head: i > 0 && (o.username !== arr[0].username || o.avatar_url !== arr[0].avatar_url) });
-      m.embeds = (o.embeds||[]).slice(0, LIM.embeds).map(embedFromJson);
       const comps = Array.isArray(o.components) ? o.components : [];
-      const btns = c => (c.components||[]).filter(b => b.type === 2 && b.url).map(b => ({ label:b.label||'', url:b.url }));
-      const cont = comps.find(c => c.type === 17);
-      const inner = cont?.components || [];
-      m.gallery = comps.concat(inner).filter(c => c.type === 12).flatMap(c => (c.items||[]).map(i => i.media?.url)).filter(Boolean).slice(0, LIM.images);
-      const color = cont?.accent_color === undefined ? '' : '#' + (cont.accent_color >>> 0).toString(16).padStart(6, '0');
-      const items = inner.map(c => {
-        if (c.type === 9) return { type:'text', content:(c.components||[]).map(t => t.content).join('\n'), thumb:c.accessory?.media?.url||'' };
-        if (c.type === 10) return /^\u200b(\n\u200b)?$/.test(c.content) ? { type:'sep', hidden:1, spacing:c.content.length > 1 ? 2 : 1 } : { type:'text', content:c.content||'' };
-        if (c.type === 14) return { type:'sep', spacing:c.spacing === 2 ? 2 : 1 };
-        return c.type === 1 ? { type:'buttons', buttons:btns(c) } : null;
-      }).filter(Boolean);
-      if (items.length) m.container = { collapsed:false, color, items };
-      else m.galleryColor = color;
-      if (!m.container) m.rows = comps.filter(c => c.type === 1).map(c => ({ buttons:btns(c) })).filter(r => r.buttons.length);
+      const m = Object.assign(blankMsg(comps.some(c => c.type !== 1) ? 'comp' : 'std'), { username:o.username || '', avatar:o.avatar_url || '', head: i > 0 && (o.username !== arr[0].username || o.avatar_url !== arr[0].avatar_url) });
+      if (m.type === 'comp') m.items = comps.map(impComp).filter(Boolean);
+      else {
+        m.content = o.content || '';
+        m.embeds = (o.embeds || []).slice(0, LIM.embeds).map(embedFromJson);
+        m.rows = comps.map(c => ({ buttons:impComp(c).buttons })).filter(r => r.buttons.length);
+      }
       return m;
     });
   }
@@ -722,16 +843,20 @@
   };
   $('jsonHide').onclick = () => { state.showJson = false; closeEditor(); commit(); };
   $('jsonShow').onclick = () => { state.showJson = true; commit(); };
-  $('options').onchange = async ev => {
-    const v = ev.target.value; ev.target.value = '';
+  document.addEventListener('click', async ev => {
+    const o = ev.target.closest('[data-opt]');
+    if (!o) return;
+    const v = o.dataset.opt;
     if (v === 'json') { state.showJson = !state.showJson; closeEditor(); commit(); }
     if (v === 'edit') openEditor();
     if (v === 'copy' || v === 'code') {
       try { await navigator.clipboard.writeText(v === 'copy' ? exportJson() : codeSnippet()); setStatus(v === 'copy' ? 'JSON copied.' : 'Code copied.', 'ok'); }
       catch { setStatus('Copy failed.', 'err'); }
     }
-  };
+  });
 
+  document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = SVG(IC[e.dataset.ic]); });
+  document.addEventListener('input', e => { const d = e.target.closest('details.lb'); if (d && e.target.dataset.p.endsWith('.label')) d.querySelector('.lbt').textContent = e.target.value || 'Link Button'; });
   $('webhook').value = state.webhook || '';
   render();
 })();
