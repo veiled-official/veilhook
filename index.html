@@ -77,6 +77,8 @@
   .col.preview { background: #1d1c23; color: #efeef4; font-family: "Space Grotesk", system-ui, sans-serif; }
   .vm { display: flex; gap: 16px; padding: 4px 8px; margin-bottom: 14px; }
   .vm .av { width: 40px; height: 40px; border-radius: 9999px; background: rgba(255,255,255,.1); font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; object-fit: cover; }
+  .vm.cont { margin-top: -10px; }
+  .vm .av-gap { width: 40px; flex: none; }
   .vm .body { min-width: 0; flex: 1; }
   .vm .hd { display: flex; align-items: center; gap: 6px; }
   .vm .name { font-size: 16px; font-weight: 500; line-height: 22px; color: #fff; }
@@ -215,7 +217,7 @@
   const KEY = 'veiled-webhook-v2';
   const LIM = { content: 2000, embeds: 10, fields: 25, rows: 5, buttons: 5, items: 10, images: 10, messages: 10 };
   const blankEmbed = () => ({ title:'', description:'', url:'', color:'', authorName:'', authorIcon:'', footerText:'', footerIcon:'', image:'', thumbnail:'', timestamp:false, fields:[], collapsed:false, acc:[] });
-  const blankMsg = () => ({ username:'', avatar:'', content:'', embeds:[], gallery:[], galleryColor:'', rows:[], container:null, collapsed:false });
+  const blankMsg = () => ({ username:'', avatar:'', content:'', embeds:[], gallery:[], galleryColor:'', head:false, rows:[], container:null, collapsed:false });
   let state = { webhook:'', showJson:true, messages:[Object.assign(blankMsg(), { content:'Hello from Veiled.' })] };
 
   // Load saved state. Migrate the single-message v1 format.
@@ -280,8 +282,9 @@
   function payloadOf(m) {
     const p = {};
     if (m.content.trim()) p.content = m.content;
-    if (m.username.trim()) p.username = m.username.trim();
-    if (isUrl(m.avatar)) p.avatar_url = m.avatar.trim();
+    const id = m.head ? m : state.messages[0]; // continuation messages reuse the first message's name and icon
+    if (id.username.trim()) p.username = id.username.trim();
+    if (isUrl(id.avatar)) p.avatar_url = id.avatar.trim();
     const embeds = m.embeds.map(embedJson).filter(o => Object.keys(o).length);
     if (embeds.length) p.embeds = embeds.slice(0, LIM.embeds);
     // Images share one box: at the top of the container, or in a box of their own.
@@ -380,9 +383,19 @@
   function renderPreview() {
     const now = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     let out = '';
-    state.messages.forEach(m => {
+    state.messages.forEach((m, i) => {
       const p = payloadOf(m);
       const name = p.username || 'Webhook';
+      if (i && !m.head) {
+        let h = '<div class="vm cont"><div class="av-gap"></div><div class="body">';
+        if (p.content) h += '<div class="content md">' + md(p.content, { links: true }) + '</div>';
+        const blocks = (p.embeds || []).map(o => embedHtml(o, now));
+        (p.components || []).forEach(c => blocks.push(c.type === 17 ? containerHtml(c) : btnsHtml(c.components)));
+        if (blocks.length) h += '<div class="stack">' + blocks.join('') + '</div>';
+        if (!hasBody(p)) h += '<div class="content empty">Empty message. Veiled will not send it.</div>';
+        out += h + '</div></div>';
+        return;
+      }
       let h = '<div class="vm">' + (p.avatar_url ? '<img class="av" src="' + esc(p.avatar_url) + '" alt="">' : '<div class="av">' + esc([...name][0].toUpperCase()) + '</div>') +
         '<div class="body"><div class="hd"><span class="name">' + esc(name) + '</span><span class="tag">Bot</span><span class="time">Today at ' + now + '</span></div>';
       if (p.content) h += '<div class="content md">' + md(p.content, { links: true }) + '</div>';
@@ -468,7 +481,8 @@
       '<span class="t">Message ' + (i + 1) + short(m.content || (m.embeds[0] && m.embeds[0].title)) + '</span>' + (n > 1 ? moveBtns(p, i, n) : '') +
       btn('dup', p, 'Duplicate message', '⧉', n >= LIM.messages) + btn('del', p, 'Remove message', '✕', n === 1, 'del') + '</div>';
     if (m.collapsed) return h + '</div>';
-    h += '<div class="row">' + field('Username', p + '.username', 'Veiled') + field('Avatar URL', p + '.avatar', 'https://…') + '</div>' +
+    if (i) h += '<label class="check" style="margin-bottom:10px"><input type="checkbox" data-act="head" data-p="' + p + '.head"' + (m.head ? ' checked' : '') + '> Show its own name and icon (off: it continues the first message)</label>';
+    h += (!i || m.head ? '<div class="row">' + field('Username', p + '.username', 'Veiled') + field('Avatar URL', p + '.avatar', 'https://…') + '</div>' : '') +
       area('Content', p + '.content', LIM.content, ' placeholder="Supports **bold**, *italic*, __underline__, ~~strike~~, `code`, ||spoiler||, # headings, -# small text, > quotes and <t:…> times."');
     h += m.embeds.map((e, j) => embedEditor(p, e, j, m.embeds.length, m)).join('');
     if (m.gallery.length) {
@@ -514,7 +528,7 @@
   });
   document.addEventListener('change', ev => {
     const t = ev.target;
-    if (t.type === 'checkbox' && t.dataset.p !== undefined) { set(t.dataset.p, t.checked); save(); renderPreview(); return; }
+    if (t.type === 'checkbox' && t.dataset.p !== undefined) { set(t.dataset.p, t.checked); save(); t.dataset.act === 'head' ? render() : renderPreview(); return; }
     if (t.tagName === 'SELECT' && t.dataset.p !== undefined) { set(t.dataset.p, t.dataset.num ? +t.value : t.value); save(); renderPreview(); return; }
     if (t.dataset.add !== undefined && t.value) {
       const m = get(t.dataset.add);
@@ -666,8 +680,8 @@
     const j = JSON.parse(raw);
     const arr = Array.isArray(j) ? j : Array.isArray(j.messages) ? j.messages : [j];
     if (!arr.length || arr.some(o => !o || typeof o !== 'object')) throw new Error('bad');
-    state.messages = arr.slice(0, LIM.messages).map(o => {
-      const m = Object.assign(blankMsg(), { content:o.content||'', username:o.username||'', avatar:o.avatar_url||'' });
+    state.messages = arr.slice(0, LIM.messages).map((o, i) => {
+      const m = Object.assign(blankMsg(), { content:o.content||'', username:o.username||'', avatar:o.avatar_url||'', head: i > 0 && (o.username !== arr[0].username || o.avatar_url !== arr[0].avatar_url) });
       m.embeds = (o.embeds||[]).slice(0, LIM.embeds).map(embedFromJson);
       const comps = Array.isArray(o.components) ? o.components : [];
       const btns = c => (c.components||[]).filter(b => b.type === 2 && b.url).map(b => ({ label:b.label||'', url:b.url }));
